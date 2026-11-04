@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرجع بنود BOQ</title>
+<meta name="description" content="مرجع مجاني لصياغة أوصاف بنود جداول الكميات بالعربية: اختر البند، حدّد تفاصيله الفنية، وانسخ الوصف.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Kufi+Arabic:wght@700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!--INLINE_LIBRARY-->
+</head>
+<body data-view="home">
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" aria-label="مرجع بنود BOQ — الرئيسية"><b>مرجع بنود BOQ</b></a>
+    <form class="search" id="search-form" role="search">
+      <label class="sr-only" for="q">ابحث عن بند</label>
+      <input id="q" type="search" autocomplete="off" placeholder="ابحث: حفر قواعد، خرسانة أعمدة، محارة…">
+      <span class="kbd" aria-hidden="true">/</span>
+      <div class="results" id="results" hidden></div>
+    </form>
+    <a class="basket-link" id="basket-link" href="#basket">السلة <span class="count" id="basket-count">0</span></a>
+  </div>
+</header>
+<main id="main"><p class="muted">جارٍ تحميل المكتبة…</p></main>
+<footer>
+  <p>الأوصاف مرجعية تُبنى من قوالب ثابتة مراجَعة، ولا تُعد مواصفة معتمدة. المرجع الحاكم هو مواصفات المشروع ومخططاته وعقده. المنصة لا تحسب كميات ولا أسعارًا، وتعمل بالكامل داخل متصفحك.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="dialog" id="copy-dialog" hidden>
+  <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="copy-dialog-title">
+    <h2 id="copy-dialog-title" class="sec-title">انسخ النص يدويًا</h2>
+    <p class="small muted">لم يسمح المتصفح بالنسخ التلقائي. النص محدد أدناه: اضغط Ctrl+C (أو ⌘+C)، ثم أغلق النافذة.</p>
+    <label class="sr-only" for="copy-dialog-text">النص</label>
+    <textarea id="copy-dialog-text" readonly></textarea>
+    <div class="row-btns"><button type="button" class="btn" data-action="close-copy">إغلاق</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
