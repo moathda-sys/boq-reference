@@ -8,8 +8,221 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Kufi+Arabic:wght@700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<!--INLINE_LIBRARY-->
+<style>
+/* الفكرة: مرجع هندسي هادئ — ورق رمادي بارد، حبر داكن، أخضر هندسي للأفعال، وألوان دلالية للنواقص والتحذيرات فقط */
+:root {
+  --paper: #f2f4f3;
+  --surface: #ffffff;
+  --ink: #17201e;
+  --muted: #5b6965;
+  --line: #d4dbd8;
+  --accent: #0b6b5d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f0eb;
+  --warn: #8a5300;
+  --warn-bg: #fff3d6;
+  --err: #b42318;
+  --err-bg: #fdecea;
+  --tip: #1d5a94;
+  --tip-bg: #e8f1fb;
+  --mark: #ffe08a;
+  --shadow: 0 1px 2px rgba(20, 30, 28, .06), 0 4px 16px rgba(20, 30, 28, .06);
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121816; --surface: #1a2220; --ink: #e6ecea; --muted: #9aa8a4; --line: #2e3a37;
+    --accent: #3fb59f; --accent-ink: #06201b; --accent-soft: #173a33;
+    --warn: #f0b75a; --warn-bg: #3a2c12; --err: #f28b82; --err-bg: #3b1d1a; --tip: #8ab8ea; --tip-bg: #172a3d;
+    --mark: #6b5a17; --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121816; --surface: #1a2220; --ink: #e6ecea; --muted: #9aa8a4; --line: #2e3a37;
+  --accent: #3fb59f; --accent-ink: #06201b; --accent-soft: #173a33;
+  --warn: #f0b75a; --warn-bg: #3a2c12; --err: #f28b82; --err-bg: #3b1d1a; --tip: #8ab8ea; --tip-bg: #172a3d;
+  --mark: #6b5a17; --shadow: none; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+button, input, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.35; margin: 0; }
+p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 13px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* الرأس */
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 16px; align-items: center; }
+.brand { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand b { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.brand span { font-size: 11.5px; color: var(--muted); }
+.search { position: relative; flex: 1; max-width: 560px; }
+.search input { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); }
+.search input:focus { border-color: var(--accent); outline: none; background: var(--surface); }
+.search .kbd { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; line-height: 1.6; }
+.basket-link { margin-inline-start: auto; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.basket-link[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.basket-link .count { min-width: 24px; text-align: center; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.basket-link[aria-current="page"] .count { background: var(--accent-ink); }
+
+/* نتائج البحث */
+.results { position: absolute; top: calc(100% + 6px); inset-inline: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); max-height: 70vh; overflow: auto; z-index: 30; }
+.results ul { list-style: none; margin: 0; padding: 6px; }
+.r-item { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: start; padding: 8px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; }
+.r-item:hover, .r-item:focus-visible { background: var(--accent-soft); outline: none; }
+.r-label { font-weight: 600; }
+.r-sub { grid-column: 1; color: var(--muted); font-size: 13px; }
+.r-group { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.r-empty { padding: 14px; }
+
+/* الصفحة */
+main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 120px; }
+.sec-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.home { display: grid; gap: 24px; }
+.intro h1 { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; margin-bottom: 8px; }
+.intro p { max-width: 65ch; color: var(--muted); }
+.presets { display: flex; flex-wrap: wrap; gap: 10px; }
+.preset { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); cursor: pointer; text-align: start; }
+.preset:hover { border-color: var(--accent); }
+.preset-label { font-weight: 600; }
+.preset-code { font-size: 11.5px; color: var(--muted); direction: ltr; }
+.groups { columns: 3 320px; column-gap: 16px; }
+.groups .group { break-inside: avoid; margin-bottom: 16px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; align-content: start; }
+.group-head { display: flex; gap: 12px; align-items: flex-start; }
+.group-head { justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+.group-count { font-size: 12.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+.sub-head { margin: 4px 0 -4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.group h3 { font-size: 17px; }
+.group-head p { font-size: 13px; color: var(--muted); }
+.fam-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fam-btn { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; text-align: start; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: var(--paper); cursor: pointer; }
+.fam-btn:hover { border-color: var(--accent); background: var(--surface); }
+.fam-name { font-weight: 600; }
+.fam-meta { grid-column: 1; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.fam-unit { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* شاشة البند */
+.item { display: grid; gap: 16px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.crumbs strong { color: var(--ink); font-weight: 600; }
+.item-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.item-head h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); }
+.level { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; color: var(--muted); }
+.item-head .link { margin-inline-start: auto; }
+.item-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.vars { display: grid; gap: 10px; }
+.var { background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; }
+.var.is-missing { border-inline-start-color: var(--warn); }
+.var-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.var-label { font-weight: 600; }
+.var-help { font-size: 12.5px; color: var(--muted); margin-top: -4px; }
+.badge { font-size: 11.5px; border-radius: 999px; padding: 0 8px; line-height: 1.8; white-space: nowrap; }
+.badge.scope { background: var(--tip-bg); color: var(--tip); }
+.badge.meas { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.badge.miss-b { background: var(--warn-bg); color: var(--warn); }
+.badge.manual { background: var(--accent-soft); color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; flex-direction: column; align-items: center; border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; cursor: pointer; line-height: 1.5; min-height: 40px; justify-content: center; }
+.chip:hover:not([disabled]) { border-color: var(--accent); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip[disabled] { cursor: not-allowed; opacity: .55; border-style: dashed; }
+.chip small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.num { display: flex; align-items: center; gap: 8px; }
+.num input { width: 140px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+.num input:focus { border-color: var(--accent); outline: none; background: var(--surface); }
+.var.is-missing .num input { border-color: var(--warn); }
+.num-unit { color: var(--muted); font-size: 14px; }
+
+.preview { position: sticky; top: 76px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px; }
+#pv-body { display: grid; gap: 12px; }
+.pv-top { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--paper); }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
+.desc { font-size: 16.5px; line-height: 1.95; padding: 14px; background: var(--paper); border-radius: 8px; border: 1px solid var(--line); min-height: 96px; white-space: pre-wrap; }
+.desc-edit { width: 100%; padding: 12px; border: 1.5px solid var(--accent); border-radius: 8px; background: var(--surface); line-height: 1.85; resize: vertical; }
+mark.miss { background: var(--mark); color: inherit; border-radius: 4px; padding: 0 3px; font-weight: 600; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 13.5px; }
+.facts div { display: flex; gap: 6px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { font-size: 13.5px; border-radius: 8px; padding: 8px 12px; line-height: 1.7; }
+.warn-note { background: var(--warn-bg); color: var(--warn); }
+.err-note { background: var(--err-bg); color: var(--err); font-weight: 600; }
+.tip-note { background: var(--tip-bg); color: var(--tip); }
+.ok-note { background: var(--accent-soft); color: var(--accent); }
+.note .link { color: inherit; }
+.actions, .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); min-height: 42px; }
+.btn:hover:not([disabled]) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not([disabled]) { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: none; color: var(--accent); }
+.btn.danger { color: var(--err); }
+.btn.small { padding: 4px 10px; min-height: 34px; font-size: 13.5px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.mobile-bar { display: none; }
+
+/* السلة */
+.basket { display: grid; gap: 14px; }
+.basket.empty { justify-items: start; padding: 32px 0; }
+.b-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.b-head h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); }
+.b-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.confirm { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; color: var(--err); }
+.b-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.b-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.b-num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.b-body { display: grid; gap: 6px; }
+.b-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
+.unit-pill { border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-weight: 600; }
+.b-text { line-height: 1.85; }
+.b-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-size: 12px; color: var(--muted); }
+.icon-btn:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+.icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
+
+/* الإشعارات والحوار */
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; display: flex; gap: 12px; align-items: center; z-index: 50; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+.toast-btn { border: 0; background: none; color: var(--mark); font-weight: 700; cursor: pointer; text-decoration: underline; }
+.dialog { position: fixed; inset: 0; background: rgba(10, 15, 14, .5); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.dialog-box { background: var(--surface); border-radius: var(--r); padding: 18px; width: min(640px, 100%); display: grid; gap: 10px; }
+.dialog-box textarea { width: 100%; min-height: 200px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+[hidden] { display: none !important; }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 32px; color: var(--muted); font-size: 12.5px; }
+footer p { max-width: 80ch; }
+
+@media (max-width: 960px) {
+  .item-grid { grid-template-columns: minmax(0, 1fr); }
+  .preview { position: static; order: -1; }
+  body[data-view="item"] .mobile-bar { display: flex; gap: 8px; position: fixed; bottom: 0; inset-inline: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); z-index: 25; }
+  .mobile-bar .btn { flex: 1; }
+  body[data-view="item"] .toast { bottom: 80px; }
+}
+@media (max-width: 640px) {
+  .top-in { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  .search .kbd { display: none; }
+  main { padding: 18px 16px 120px; }
+  .groups { columns: 1; }
+  .b-item { grid-template-columns: 28px minmax(0, 1fr); padding: 12px; }
+  .b-actions { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+</style>
+<script id="library-data" type="application/json">{"meta":{"name":"مرجع بنود BOQ","version":"0.3.0","updated":"2026-11-04","note":"مكتبة نموذج تجريبي: أعمال التربة والخرسانة واللياسة. الأوصاف مرجعية وتخضع لمواصفات المشروع والعقد."},"fragments":{"REF":"وذلك كله وفق المواصفات الفنية والمخططات المعتمدة وتعليمات المهندس المشرف","CLOSING":"عمل جميع ما يلزم لإنهاء الأعمال على الوجه الأكمل، وفق الكود والمواصفات وأصول الصناعة وتعليمات الاستشاري."},"units":{"m3":{"sym":"م³","by":"بالمتر المكعب"},"m2":{"sym":"م²","by":"بالمتر المربع"},"lm":{"sym":"م.ط","by":"بالمتر الطولي"},"no":{"sym":"عدد","by":"بالعدد"},"ton":{"sym":"طن","by":"بالطن"}},"groups":[{"id":"earth","name":"أعمال التربة","desc":"الحفر والردم والإحلال ومعالجة التربة ونقل النواتج","sections":[{"name":"الحفر","families":["EW-EXC-FDN","EW-EXC-GEN","EW-EXC-TRN"]},{"name":"الردم ومعالجة التربة","families":["EW-BKF","EW-RPL","EW-TERM"]},{"name":"النواتج","families":["EW-DSP"]}]},{"id":"structure","name":"الخرسانة والمباني والعزل","desc":"الخرسانة والبلوك والعزل المائي والأسطح","sections":[{"name":"الخرسانة","families":["CON-PLN","CON-RC"]},{"name":"المباني","families":["BLD-BLK"]},{"name":"العزل والأسطح","families":["INS-WP","INS-ROOF"]}]},{"id":"finishes","name":"التشطيبات","desc":"اللياسة والبلاط والدهانات والأبواب والنوافذ","sections":[{"name":"اللياسة","families":["PLS-CEM","PLS-GYP"]},{"name":"الأرضيات والدهانات","families":["FIN-TILE","FIN-PAINT"]},{"name":"الأبواب والنوافذ","families":["FIN-DOOR","FIN-WIN"]}]},{"id":"networks","name":"شبكات البنية التحتية","desc":"الصرف الصحي والأمطار والمياه","sections":[{"name":"الصرف الصحي والأمطار","families":["NET-PIPE","NET-MH","NET-HC-SEW","NET-GULLY"]},{"name":"المياه","families":["NET-WPIPE","NET-VALVE","NET-HC-WAT","NET-HYD"]},{"name":"أعمال مدنية مشتركة","families":["EW-EXC-TRN","EW-BKF"]}]},{"id":"roads","name":"أعمال الطرق","desc":"إعادة السفلتة والطبقات والأسفلت والبردورات","sections":[{"name":"","families":["RD-REINST","RD-BASE","RD-ASPH","RD-CURB"]}]}],"sharedVars":{"soil":{"label":"طبيعة التربة","type":"choice","required":true,"scope":true,"help":"حسب تقرير فحص التربة المعتمد للمشروع","options":[{"v":"normal","label":"عادية","phrase":"في التربة العادية"},{"v":"rock","label":"صخرية","phrase":"في التربة الصخرية"},{"v":"all","label":"جميع الأنواع بما فيها الصخر","phrase":"في جميع أنواع التربة بما فيها الصخر"},{"v":"report","label":"حسب تصنيف تقرير التربة","phrase":"في أنواع التربة حسب التصنيف الوارد في تقرير فحص التربة المعتمد"}]},"rock_method":{"label":"طريقة تكسير الصخر","type":"choice","required":true,"scope":true,"showIf":{"soil":["rock","all"]},"options":[{"v":"mech","label":"كسارات هيدروليكية ومعدات ميكانيكية","phrase":"باستخدام الكسارات الهيدروليكية والمعدات الميكانيكية"},{"v":"spec","label":"بالطريقة المعتمدة من المشرف","phrase":"بالطريقة المعتمدة من المهندس المشرف"}]},"groundwater":{"label":"المياه الجوفية","type":"choice","required":true,"scope":true,"help":"حسب منسوب المياه في تقرير التربة","options":[{"v":"no","label":"غير متوقعة"},{"v":"yes","label":"متوقعة"}]},"dewater":{"label":"نزح المياه الجوفية","type":"choice","required":true,"scope":true,"showIf":{"groundwater":"yes"},"options":[{"v":"inc","label":"ضمن البند","inc":"نزح المياه الجوفية والمحافظة على جفاف موقع العمل طوال مدة التنفيذ","incShort":"نزح المياه الجوفية"},{"v":"sep","label":"بند مستقل","exc":"نزح المياه الجوفية"}]},"shoring":{"label":"تدعيم جوانب الحفر","type":"choice","required":true,"scope":true,"options":[{"v":"none","label":"غير مطلوب"},{"v":"inc","label":"ضمن البند","inc":"أعمال سند وتدعيم جوانب الحفر","incShort":"تدعيم جوانب الحفر"},{"v":"sep","label":"بند مستقل","exc":"أعمال سند وتدعيم جوانب الحفر"}]},"spoil":{"label":"نواتج الحفر","type":"choice","required":true,"scope":true,"options":[{"v":"stock","label":"تشوين للردم داخل الموقع","inc":"تشوين الناتج الصالح داخل الموقع لإعادة استخدامه في الردم حسب تعليمات المهندس المشرف","incShort":"تشوين الناتج الصالح داخل الموقع"},{"v":"haul","label":"نقل للمقالب المعتمدة","inc":"تحميل نواتج الحفر الفائضة ونقلها إلى المقالب المعتمدة من الجهات المختصة","incShort":"نقل النواتج إلى المقالب المعتمدة","covers":["spoil_haul"]},{"v":"both","label":"تشوين الصالح ونقل الفائض","inc":"تشوين الناتج الصالح لإعادة استخدامه في الردم، وتحميل الفائض ونقله إلى المقالب المعتمدة من الجهات المختصة","incShort":"تشوين الصالح ونقل الفائض إلى المقالب المعتمدة","covers":["spoil_haul"]},{"v":"sep","label":"بند مستقل","exc":"نقل نواتج الحفر"}]},"density_tests":{"label":"اختبارات الكثافة الحقلية","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"إجراء اختبارات الكثافة الحقلية المطلوبة لكل طبقة"},{"v":"sep","label":"بند مستقل","exc":"اختبارات الكثافة الحقلية"}]},"cement":{"label":"نوع الأسمنت","type":"choice","default":"spec","help":"للعناصر الملامسة للتربة","options":[{"v":"spec","label":"حسب المواصفات","phrase":"، وبنوع الأسمنت المحدد في المواصفات"},{"v":"src","label":"مقاوم للكبريتات","phrase":"، وبأسمنت مقاوم للكبريتات"},{"v":"opc","label":"بورتلاندي عادي","phrase":"، وبأسمنت بورتلاندي عادي"}]},"fc":{"label":"مقاومة الضغط المميزة","type":"number","unitLabel":"ميجاباسكال","required":true,"help":"من المواصفات أو المخططات الإنشائية"},"plaster_surface":{"label":"نوع السطح","type":"choice","required":true,"options":[{"v":"block","label":"بلوك","phrase":"من البلوك","disabledIf":{"location":"int_ceil"},"why":"الأسقف خرسانية"},{"v":"concrete","label":"خرسانة","phrase":"من الخرسانة"},{"v":"mixed","label":"بلوك وخرسانة","phrase":"من البلوك والخرسانة","disabledIf":{"location":"int_ceil"},"why":"الأسقف خرسانية"}]},"plaster_meas":{"label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"المسطحات المنفذة مع خصم الفتحات","phrase":"حسب المسطحات المنفذة فعليًا مع خصم الفتحات وفق قاعدة الخصم المحددة في العقد"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]},"depth_from":{"label":"العمق من","type":"number","unitLabel":"م","required":true},"depth_to":{"label":"العمق إلى","type":"number","unitLabel":"م","required":true},"scope_trench":{"label":"الحفر والفرشة والردم","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"الحفر في جميع أنواع التربة، والفرشة والتغليف بالمواد المحددة في المواصفات، والردم والدمك على طبقات حتى منسوب ما تحت طبقات الرصف","incShort":"الحفر والفرشة والردم","covers":["trench_exc"]},{"v":"sep","label":"بنود مستقلة","exc":"الحفر والفرشة والردم"}]},"rock_incl":{"label":"تكسير الصخر إن وُجد","type":"choice","required":true,"scope":true,"showIf":{"scope_trench":"inc"},"options":[{"v":"inc","label":"ضمن البند","inc":"تكسير الصخر إن وُجد","incShort":"تكسير الصخر"},{"v":"sep","label":"بند مستقل","exc":"تكسير الصخر"}]},"reinstate":{"label":"إعادة السطح لأصله فوق الخندق","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"إعادة السطح فوق الخندق إلى حالته الأصلية بما فيها طبقات الرصف والأسفلت","incShort":"إعادة السطح لأصله","covers":["reinstate"]},{"v":"sep","label":"بند مستقل","exc":"إعادة السطح لأصله فوق الخندق"},{"v":"na","label":"لا ينطبق (أرض غير مرصوفة)","inc":"تسوية السطح فوق الخندق وإعادته إلى حالته الأصلية"}]},"net_type":{"label":"نوع الشبكة","type":"choice","required":true,"options":[{"v":"sewer","label":"صرف صحي","phrase":"صرف صحي"},{"v":"storm","label":"تصريف أمطار","phrase":"تصريف مياه أمطار"}]},"pn":{"label":"فئة الضغط PN","type":"number","unitLabel":"بار","required":true,"help":"من المواصفات"}},"families":[{"id":"EW-EXC-FDN","version":1,"level":"A","name":"حفر الأساسات","unit":"m3","summary":"حفر القواعد والميدات والأساسات الشريطية واللبشة","synonyms":["حفر قواعد","حفر القواعد","حفر اساسات","حفريات","حفر ميدات","حفر لبشة","excavation","footing excavation"],"vars":[{"id":"fdn_type","label":"نوع الأساسات","type":"choice","required":true,"options":[{"v":"isolated","label":"قواعد منفصلة ومشتركة","phrase":"أساسات القواعد المنفصلة والمشتركة"},{"v":"isolated_tb","label":"قواعد وميدات","phrase":"أساسات القواعد والميدات"},{"v":"strip","label":"أساسات شريطية","phrase":"الأساسات الشريطية"},{"v":"raft","label":"لبشة","phrase":"أساسات اللبشة"}]},{"ref":"soil"},{"ref":"rock_method"},{"id":"depth_mode","label":"تحديد العمق","type":"choice","default":"drawings","options":[{"v":"drawings","label":"حتى منسوب التأسيس بالمخططات","phrase":"حتى منسوب التأسيس الموضح بالمخططات"},{"v":"max","label":"بعمق أقصى محدد","phrase":"حتى منسوب التأسيس الموضح بالمخططات وبعمق لا يتجاوز {depth_max} م من منسوب سطح الأرض الطبيعية"}]},{"id":"depth_max","label":"العمق الأقصى","type":"number","unitLabel":"م","required":true,"showIf":{"depth_mode":"max"}},{"ref":"groundwater"},{"ref":"dewater"},{"ref":"shoring"},{"ref":"spoil"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"الأبعاد الصافية للأساسات","phrase":"حسب الأبعاد الصافية للأساسات الموضحة بالمخططات دون احتساب مسافات العمل والميول الجانبية"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"حفر {fdn_type} {soil}"},{"t":"، مع تكسير الصخر {rock_method}","when":{"soil":["rock","all"]}},{"t":" {depth_mode}"}],"inc":[{"t":"تسوية قاع الحفر ودمكه"},{"t":"المحافظة على استقرار جوانب الحفر","when":{"$not":{"shoring":"inc"}}}],"rules":[{"type":"warn","when":{"groundwater":"yes","shoring":"none"},"msg":"مع وجود مياه جوفية، راجع حاجة جوانب الحفر إلى تدعيم وفق تقرير التربة."},{"type":"tip","when":{"soil":"report"},"msg":"الوصف يحيل تصنيف التربة إلى تقرير الفحص؛ تأكد من أنه ضمن مستندات العقد."}]},{"id":"EW-EXC-GEN","version":1,"level":"A","name":"الحفر العام","unit":"m3","summary":"حفر الموقع لتحقيق المناسيب أو لمنطقة البدروم","synonyms":["حفر عام","حفر الموقع","حفر بدروم","حفر قبو","تخفيض منسوب","bulk excavation"],"vars":[{"id":"purpose","label":"الغرض من الحفر","type":"choice","required":true,"options":[{"v":"levels","label":"تحقيق مناسيب الموقع","phrase":"حفر عام لموقع العمل لتحقيق المناسيب التصميمية"},{"v":"basement","label":"منطقة البدروم (القبو)","phrase":"حفر عام لمنطقة البدروم (القبو)"}]},{"ref":"soil"},{"ref":"rock_method"},{"id":"depth_mode","label":"تحديد العمق","type":"choice","default":"drawings","options":[{"v":"drawings","label":"حتى المناسيب بالمخططات","phrase":"حتى المناسيب الموضحة بالمخططات"},{"v":"max","label":"بعمق أقصى محدد","phrase":"حتى المناسيب الموضحة بالمخططات وبعمق لا يتجاوز {depth_max} م من منسوب سطح الأرض الطبيعية"}]},{"id":"depth_max","label":"العمق الأقصى","type":"number","unitLabel":"م","required":true,"showIf":{"depth_mode":"max"}},{"ref":"groundwater"},{"ref":"dewater"},{"ref":"shoring"},{"ref":"spoil"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"حسب الأبعاد والمناسيب بالمخططات","phrase":"حسب الأبعاد والمناسيب الموضحة بالمخططات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"{purpose} {soil}"},{"t":"، مع تكسير الصخر {rock_method}","when":{"soil":["rock","all"]}},{"t":" {depth_mode}"}],"inc":[{"t":"تسوية سطح الحفر ودمكه حسب المناسيب المطلوبة"},{"t":"المحافظة على استقرار جوانب الحفر","when":{"$not":{"shoring":"inc"}}}],"rules":[{"type":"warn","when":{"purpose":"basement","shoring":"none"},"msg":"حفر البدروم بجوار مبانٍ أو شوارع قائمة يحتاج غالبًا إلى تدعيم؛ تأكد من قرار التدعيم."},{"type":"warn","when":{"groundwater":"yes","shoring":"none"},"msg":"مع وجود مياه جوفية، راجع حاجة جوانب الحفر إلى تدعيم وفق تقرير التربة."}]},{"id":"EW-EXC-TRN","version":1,"level":"A","name":"حفر الخنادق","unit":"m3","unitVar":"unit_basis","summary":"خنادق الأنابيب والكابلات بنطاق عمق محدد","synonyms":["حفر خندق","خنادق","حفر مواسير","حفر للأنابيب","حفر للكابلات","trench"],"vars":[{"id":"purpose","label":"الغرض من الخندق","type":"choice","required":true,"options":[{"v":"pipes","label":"تمديد الأنابيب","phrase":"حفر خنادق لتمديد الأنابيب"},{"v":"cables","label":"الكابلات والتمديدات الأرضية","phrase":"حفر خنادق لتمديد الكابلات والتمديدات الأرضية"}]},{"ref":"soil"},{"ref":"rock_method"},{"ref":"depth_from"},{"ref":"depth_to"},{"ref":"groundwater"},{"ref":"dewater"},{"ref":"shoring"},{"id":"backfill","label":"إعادة الردم","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"إعادة الردم بناتج الحفر الصالح والدمك على طبقات حتى تحقيق نسبة الدمك المحددة في المواصفات","incShort":"إعادة الردم والدمك"},{"v":"sep","label":"بند مستقل","exc":"إعادة الردم"}]},{"ref":"spoil"},{"id":"unit_basis","label":"وحدة القياس المرجعية","type":"choice","required":true,"scope":true,"meas":true,"options":[{"v":"m3","label":"متر مكعب","unit":"m3","phrase":"حسب الأبعاد الصافية للخندق الموضحة في المقاطع النموذجية"},{"v":"lm","label":"متر طولي لكل نطاق عمق","unit":"lm","phrase":"على محور الخندق لنطاق العمق المحدد في البند"}]}],"head":[{"t":"{purpose} {soil}"},{"t":"، مع تكسير الصخر {rock_method}","when":{"soil":["rock","all"]}},{"t":"، بعمق من {depth_from} إلى {depth_to} م وبالعرض الموضح في المقاطع النموذجية"}],"inc":[{"t":"تسوية قاع الخندق ودمكه حسب الميول المطلوبة"},{"t":"المحافظة على استقرار جوانب الحفر","when":{"$not":{"shoring":"inc"}}}],"rules":[{"type":"error","when":{"$gte":["depth_from","depth_to"]},"msg":"عمق البداية يجب أن يكون أقل من عمق النهاية."},{"type":"tip","when":{"purpose":"pipes"},"msg":"إذا كان بند الأنابيب في جدولك شاملًا الحفر والردم، فلا تضف هذا البند للمسار نفسه."}],"dedicated":"trench_exc","covers":["trench_exc"]},{"id":"EW-BKF","version":1,"level":"A","name":"الردم والدمك","unit":"m3","summary":"ردم حول الأساسات وأسفل البلاطات ولمناطق الموقع","synonyms":["ردم","دمك","ردم ودمك","ردم حول القواعد","ردم تحت البلاط","backfill","compaction"],"vars":[{"id":"location","label":"موقع الردم","type":"choice","required":true,"options":[{"v":"around","label":"حول الأساسات وبين الميدات","phrase":"حول الأساسات والقواعد وبين الميدات"},{"v":"under_slab","label":"أسفل بلاطات الأرضيات","phrase":"أسفل بلاطات الأرضيات حتى المنسوب الموضح بالمخططات"},{"v":"site","label":"مناطق الموقع العامة","phrase":"لمناطق الموقع العامة حتى المناسيب التصميمية"}]},{"id":"material","label":"مادة الردم","type":"choice","required":true,"scope":true,"options":[{"v":"excavated","label":"ناتج الحفر الصالح","phrase":"بناتج الحفر الصالح بعد تنقيته من المواد العضوية والكتل الكبيرة"},{"v":"imported","label":"مواد مختارة مستوردة","phrase":"بمواد ردم مختارة مستوردة من خارج الموقع مطابقة للمواصفات"},{"v":"sand","label":"رمل نظيف","phrase":"بالرمل النظيف المطابق للمواصفات"}]},{"id":"layer_mode","label":"سماكة طبقات الدمك","type":"choice","default":"spec","options":[{"v":"spec","label":"حسب المواصفات","phrase":"لا تزيد سماكة كل منها عن الحد المحدد في المواصفات"},{"v":"value","label":"سماكة محددة","phrase":"لا تزيد سماكة كل منها عن {layer} سم"}]},{"id":"layer","label":"سماكة الطبقة","type":"number","unitLabel":"سم","required":true,"showIf":{"layer_mode":"value"}},{"ref":"density_tests"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"الحجم بعد الدمك بالأبعاد الصافية","phrase":"حسب الحجم بعد الدمك وفق الأبعاد الصافية الموضحة بالمخططات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"ردم {location} {material}، والدمك على طبقات {layer_mode} حتى تحقيق نسبة الدمك المحددة في المواصفات"}],"inc":[{"t":"رش المياه اللازمة للدمك"}],"rules":[{"type":"warn","when":{"location":"under_slab","material":"excavated"},"msg":"تحقق من سماح المواصفات باستخدام ناتج الحفر للردم أسفل البلاطات."}]},{"id":"EW-RPL","version":1,"level":"A","name":"الإحلال","unit":"m3","summary":"استبدال التربة غير الصالحة بمواد مختارة","synonyms":["احلال","إحلال التربة","استبدال التربة","تحسين التربة","تربة احلال","replacement"],"vars":[{"id":"location","label":"موقع الإحلال","type":"choice","required":true,"options":[{"v":"under_fdn","label":"أسفل الأساسات","phrase":"أسفل الأساسات"},{"v":"under_slab","label":"أسفل بلاطات الأرضيات","phrase":"أسفل بلاطات الأرضيات"},{"v":"site","label":"مناطق محددة بالمخططات","phrase":"في المناطق الموضحة بالمخططات"}]},{"id":"thickness","label":"سماكة الإحلال","type":"number","unitLabel":"سم","required":true,"help":"من تقرير فحص التربة"},{"id":"material","label":"مادة الإحلال","type":"choice","required":true,"scope":true,"options":[{"v":"selected","label":"مواد ردم مختارة","phrase":"بمواد ردم مختارة مطابقة للمواصفات"},{"v":"graded","label":"خليط حصوي متدرج","phrase":"بخليط حصوي متدرج مطابق للمواصفات"}]},{"id":"removal","label":"إزالة التربة غير الصالحة","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"إزالة التربة غير الصالحة بالسماكة المحددة","incShort":"إزالة التربة غير الصالحة"},{"v":"sep","label":"بند مستقل","exc":"إزالة التربة غير الصالحة"}]},{"id":"removal_spoil","label":"التربة المزالة","type":"choice","required":true,"scope":true,"showIf":{"removal":"inc"},"options":[{"v":"haul","label":"نقل للمقالب ضمن البند","inc":"نقل التربة المزالة إلى المقالب المعتمدة من الجهات المختصة","incShort":"نقل المزال إلى المقالب","covers":["spoil_haul"]},{"v":"sep","label":"نقلها بند مستقل","exc":"نقل التربة المزالة"}]},{"ref":"density_tests"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"الحجم بعد الدمك بالأبعاد الصافية","phrase":"حسب الحجم بعد الدمك وفق الأبعاد الصافية الموضحة بالمخططات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"إحلال التربة {location} بسماكة {thickness} سم {material}، تُفرد وتُدمك على طبقات حتى تحقيق نسبة الدمك المحددة في المواصفات"}],"inc":[],"rules":[{"type":"tip","when":{},"msg":"سماكة الإحلال ومادته تُحدَّد عادة في تقرير فحص التربة؛ طابق الوصف معه."}]},{"id":"EW-DSP","version":1,"level":"A","name":"نقل نواتج الحفر والتخلص منها","unit":"m3","summary":"بند مستقل لنقل النواتج والمخلفات","covers":["spoil_haul"],"dedicated":"spoil_haul","synonyms":["نقل ناتج الحفر","نقل النواتج","التخلص من النواتج","مخلفات","نقل مخلفات","نقل الى المقالب","disposal"],"vars":[{"id":"source","label":"المواد المنقولة","type":"choice","required":true,"options":[{"v":"spoil","label":"نواتج الحفر الفائضة","phrase":"نواتج الحفر الفائضة"},{"v":"unsuitable","label":"التربة غير الصالحة","phrase":"التربة غير الصالحة والمواد الضارة"},{"v":"debris","label":"مخلفات الهدم والبناء","phrase":"مخلفات الهدم والبناء"}]},{"id":"destination","label":"جهة النقل","type":"choice","required":true,"scope":true,"options":[{"v":"dump","label":"المقالب المعتمدة","phrase":"إلى المقالب المعتمدة من الجهات المختصة"},{"v":"site","label":"مواقع تشوين داخل المشروع","phrase":"إلى مواقع التشوين المحددة داخل المشروع"}]},{"id":"distance_mode","label":"مسافة النقل","type":"choice","default":"any","scope":true,"options":[{"v":"any","label":"أيًّا كانت المسافة","phrase":"أيًّا كانت مسافة النقل"},{"v":"limited","label":"مسافة محددة","phrase":"لمسافة لا تتجاوز {distance} كم"}]},{"id":"distance","label":"أقصى مسافة","type":"number","unitLabel":"كم","required":true,"showIf":{"distance_mode":"limited"}},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"bank","meas":true,"options":[{"v":"bank","label":"حجم الحفر الأصلي قبل الانتفاش","phrase":"حسب حجم الحفر الأصلي قبل الانتفاش"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"تحميل {source} ونقلها {destination} {distance_mode}"}],"inc":[{"t":"الحصول على تصاريح النقل والتخلص اللازمة","when":{"destination":"dump"}},{"t":"تسوية مواد التشوين في الأماكن المحددة","when":{"destination":"site"}}],"rules":[]},{"id":"CON-PLN","version":1,"level":"A","name":"الخرسانة العادية","unit":"m3","summary":"خرسانة النظافة وأسفل البلاطات والملء","synonyms":["خرسانة عادية","خرسانة نظافة","نظافة","فرشة خرسانة","خرسانة تحت البلاط","blinding","plain concrete"],"vars":[{"id":"element","label":"الاستخدام","type":"choice","required":true,"options":[{"v":"blinding","label":"نظافة أسفل الأساسات والميدات","phrase":"للنظافة أسفل الأساسات والميدات"},{"v":"slab_base","label":"أسفل بلاطات الأرضيات","phrase":"أسفل بلاطات الأرضيات"},{"v":"fill","label":"ملء ومساند","phrase":"لأعمال الملء والمساند الموضحة بالمخططات"}]},{"id":"thickness","label":"السماكة","type":"number","unitLabel":"سم","required":true,"showIf":{"element":["blinding","slab_base"]}},{"ref":"fc"},{"ref":"cement","showIf":{"element":["blinding","slab_base"]}},{"id":"poly","label":"طبقة البولي إيثيلين","type":"choice","required":true,"scope":true,"showIf":{"element":["blinding","slab_base"]},"options":[{"v":"inc","label":"ضمن البند","inc":"فرش طبقة من البولي إيثيلين أسفل الخرسانة حسب المواصفات"},{"v":"sep","label":"بند مستقل","exc":"طبقة البولي إيثيلين"},{"v":"none","label":"غير مطلوبة"}]},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"الأبعاد الصافية بالمخططات","phrase":"حسب الأبعاد الصافية الموضحة بالمخططات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"توريد وصب خرسانة عادية {element}"},{"t":" بسماكة {thickness} سم","when":{"element":["blinding","slab_base"]}},{"t":"، بمقاومة ضغط مميزة لا تقل عن {fc} ميجاباسكال بعد 28 يومًا{cement}"}],"inc":[{"t":"الشدات الجانبية اللازمة"},{"t":"التسوية والمعالجة"},{"t":"أخذ العينات وإجراء الاختبارات المطلوبة"}],"rules":[{"type":"warn","when":{"cement":"opc","element":["blinding","slab_base"]},"msg":"تحقق من نتائج أملاح التربة في تقرير الفحص قبل اعتماد الأسمنت العادي للخرسانة الملامسة للتربة."}]},{"id":"CON-RC","version":1,"level":"A","name":"الخرسانة المسلحة","unit":"m3","summary":"القواعد والميدات واللبشة والأعمدة والجدران والأسقف والسلالم","synonyms":["خرسانة مسلحة","قواعد","خرسانة قواعد","ميدات","جسور أرضية","لبشة","أعمدة","اعمدة","جدران","حوائط","أسقف","سقف","بلاطات","كمرات","جسور","سلالم","درج","reinforced concrete","footings","columns","slab"],"vars":[{"id":"element","label":"العنصر الإنشائي","type":"choice","required":true,"options":[{"v":"footings","label":"القواعد","phrase":"للقواعد المنفصلة والمشتركة"},{"v":"tiebeams","label":"الميدات","phrase":"للميدات (الجسور الأرضية)"},{"v":"raft","label":"اللبشة","phrase":"للبشة"},{"v":"columns","label":"الأعمدة","phrase":"للأعمدة {col_shape}"},{"v":"walls","label":"الجدران","phrase":"{wall_type}"},{"v":"slabs","label":"الأسقف والكمرات","phrase":"{slab_type}"},{"v":"stairs","label":"السلالم","phrase":"للسلالم والبسطات"}]},{"id":"col_shape","label":"مقطع الأعمدة","type":"choice","default":"rect","showIf":{"element":"columns"},"options":[{"v":"rect","label":"مستطيل أو مربع","phrase":"ذات المقطع المستطيل والمربع"},{"v":"circ","label":"دائري","phrase":"ذات المقطع الدائري"}]},{"id":"wall_type","label":"نوع الجدران","type":"choice","required":true,"showIf":{"element":"walls"},"options":[{"v":"retaining","label":"استنادية وجدران بدروم","phrase":"للجدران الاستنادية وجدران البدروم"},{"v":"above","label":"فوق منسوب الأرض","phrase":"للجدران الخرسانية فوق منسوب الأرض"},{"v":"core","label":"النواة وبيوت الدرج والمصاعد","phrase":"لجدران النواة وبيوت الدرج والمصاعد"}]},{"id":"slab_type","label":"نوع الأسقف","type":"choice","required":true,"showIf":{"element":"slabs"},"options":[{"v":"solid","label":"بلاطات مصمتة مع كمرات","phrase":"للبلاطات المصمتة والكمرات الساقطة والمخفية"},{"v":"flat","label":"بلاطات مسطحة (Flat Slab)","phrase":"للبلاطات المسطحة (Flat Slab) وتكثيفاتها"}]},{"ref":"fc"},{"ref":"cement","showIf":{"$any":[{"element":["footings","tiebeams","raft"]},{"element":"walls","wall_type":"retaining"}]}},{"id":"formwork","label":"الشدات والقوالب","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"الشدات والقوالب وفكها","incShort":"الشدات"},{"v":"sep","label":"بند مستقل","exc":"الشدات"}]},{"id":"rebar","label":"حديد التسليح","type":"choice","required":true,"scope":true,"options":[{"v":"inc","label":"ضمن البند","inc":"توريد وتركيب حديد التسليح بالأقطار والأطوال الموضحة بالمخططات الإنشائية","incShort":"حديد التسليح"},{"v":"sep","label":"بند مستقل","exc":"حديد التسليح"}]},{"id":"coating","label":"عزل الأسطح الملامسة للتربة","type":"choice","required":true,"scope":true,"showIf":{"$any":[{"element":["footings","tiebeams","raft"]},{"element":"walls","wall_type":"retaining"}]},"options":[{"v":"inc","label":"ضمن البند","inc":"دهان الأسطح الملامسة للتربة بالمادة العازلة المحددة في المواصفات","incShort":"عزل الأسطح الملامسة للتربة"},{"v":"sep","label":"بند مستقل","exc":"عزل الأسطح الملامسة للتربة"}]},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","default":"net","meas":true,"options":[{"v":"net","label":"الأبعاد الصافية دون خصم الحديد","phrase":"حسب الأبعاد الصافية الموضحة بالمخططات دون خصم حجم حديد التسليح"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}]}],"head":[{"t":"توريد وصب خرسانة مسلحة {element}، بمقاومة ضغط مميزة لا تقل عن {fc} ميجاباسكال بعد 28 يومًا{cement}"}],"inc":[{"t":"الهز الميكانيكي والمعالجة"},{"t":"أخذ العينات وإجراء الاختبارات المطلوبة"}],"rules":[{"type":"warn","when":{"cement":"opc","$any":[{"element":["footings","tiebeams","raft"]},{"element":"walls","wall_type":"retaining"}]},"msg":"تحقق من نتائج أملاح التربة في تقرير الفحص قبل اعتماد الأسمنت العادي لعناصر ملامسة للتربة."},{"type":"tip","when":{"rebar":"sep"},"msg":"تأكد من وجود بند مستقل لحديد التسليح في جدولك."},{"type":"tip","when":{"formwork":"sep"},"msg":"تأكد من وجود بند مستقل للشدات في جدولك."}]},{"id":"PLS-CEM","version":1,"level":"A","name":"اللياسة الأسمنتية","unit":"m2","summary":"لياسة الجدران والأسقف الداخلية والواجهات الخارجية","synonyms":["لياسة","لياسه","محارة","بياض","بياض اسمنتي","لياسة داخلية","لياسة خارجية","plaster","plastering","render"],"vars":[{"id":"location","label":"الموقع","type":"choice","required":true,"options":[{"v":"int_walls","label":"جدران داخلية","phrase":"للجدران الداخلية"},{"v":"int_ceil","label":"أسقف داخلية","phrase":"للأسقف الداخلية"},{"v":"ext","label":"واجهات خارجية","phrase":"للواجهات والجدران الخارجية"}]},{"ref":"plaster_surface"},{"id":"coats","label":"عدد الطبقات","type":"choice","required":true,"options":[{"v":"two","label":"طرطشة + طبقة نهائية","phrase":"على طبقتين (طرطشة وطبقة نهائية)"},{"v":"three","label":"طرطشة + بطانة + ظهارة","phrase":"على ثلاث طبقات (طرطشة وبطانة وظهارة)"}]},{"id":"thickness","label":"السماكة الإجمالية","type":"number","unitLabel":"مم","required":true,"help":"من المواصفات"},{"id":"finish","label":"التشطيب النهائي","type":"choice","required":true,"scope":true,"options":[{"v":"paint","label":"ناعم جاهز للدهان","inc":"تسليم السطح ناعمًا مستويًا جاهزًا لأعمال الدهان","incShort":"تجهيز السطح للدهان","disabledIf":{"location":"ext"},"why":"للواجهات استخدم «جاهز للدهان الخارجي»"},{"v":"tile","label":"خشن جاهز للتبليط","inc":"تسليم السطح خشنًا جاهزًا لأعمال التبليط","incShort":"تجهيز السطح للتبليط","disabledIf":{"location":["int_ceil","ext"]},"why":"للجدران الداخلية فقط"},{"v":"ext_paint","label":"جاهز للدهان الخارجي","inc":"تسليم السطح جاهزًا لأعمال الدهان الخارجي حسب نوع الدهان المعتمد","incShort":"تجهيز السطح للدهان الخارجي","disabledIf":{"location":["int_walls","int_ceil"]},"why":"للواجهات الخارجية فقط"},{"v":"cladding","label":"خشن جاهز للتكسيات","inc":"تسليم السطح خشنًا جاهزًا لأعمال التكسيات","incShort":"تجهيز السطح للتكسيات","disabledIf":{"location":"int_ceil"},"why":"لا ينطبق على الأسقف"}]},{"id":"additive","label":"إضافة مانعة لنفاذ الماء","type":"choice","required":true,"scope":true,"showIf":{"location":"ext"},"options":[{"v":"inc","label":"مطلوبة","inc":"إضافة مادة مانعة لنفاذ الماء إلى الخلطة حسب المواصفات"},{"v":"none","label":"غير مطلوبة"}]},{"ref":"plaster_meas"}],"head":[{"t":"لياسة أسمنتية {location} {plaster_surface} {coats} بسماكة إجمالية {thickness} مم"}],"inc":[{"t":"تنظيف الأسطح وترطيبها قبل التنفيذ"},{"t":"تثبيت شبك معدني عند مناطق التقاء الخرسانة بالبلوك","when":{"plaster_surface":"mixed"}},{"t":"الزوايا المعدنية للأركان الظاهرة","when":{"location":["int_walls","ext"]}},{"t":"تنفيذ فواصل اللياسة حسب التفاصيل المعمارية","when":{"location":"ext"}},{"t":"ضبط الاستقامة والرأسية"},{"t":"المعالجة بالرش بالماء"}],"rules":[]},{"id":"PLS-GYP","version":1,"level":"A","name":"اللياسة الجبسية","unit":"m2","summary":"لياسة جبسية للجدران والأسقف الداخلية","synonyms":["جبس","لياسة جبس","لياسة جبسية","بياض جبس","محارة جبس","gypsum plaster"],"vars":[{"id":"location","label":"الموقع","type":"choice","required":true,"options":[{"v":"int_walls","label":"جدران داخلية","phrase":"للجدران الداخلية"},{"v":"int_ceil","label":"أسقف داخلية","phrase":"للأسقف الداخلية"}]},{"ref":"plaster_surface"},{"id":"area","label":"طبيعة المكان","type":"choice","required":true,"options":[{"v":"dry","label":"غرف وممرات (مناطق جافة)","phrase":"في الغرف والممرات والمناطق الجافة"},{"v":"wet","label":"حمامات ومطابخ","phrase":"في الحمامات والمطابخ"}]},{"id":"thickness","label":"السماكة","type":"number","unitLabel":"مم","required":true,"help":"من المواصفات"},{"id":"application","label":"طريقة التنفيذ","type":"choice","default":"hand","options":[{"v":"hand","label":"يدوي","phrase":""},{"v":"machine","label":"بالماكينة","phrase":"، تُنفذ بالماكينة"}]},{"ref":"plaster_meas"}],"head":[{"t":"لياسة جبسية {location} {plaster_surface} {area} بسماكة {thickness} مم{application}"}],"inc":[{"t":"تجهيز الأسطح وتنظيفها"},{"t":"رش طبقة مساعدة على الترابط على الأسطح الخرسانية الملساء حسب توصيات المصنّع","when":{"plaster_surface":["concrete","mixed"]}},{"t":"الزوايا المعدنية للأركان الظاهرة","when":{"location":"int_walls"}},{"t":"تسليم السطح ناعمًا مستويًا جاهزًا لأعمال الدهان"}],"rules":[{"type":"warn","when":{"area":"wet"},"msg":"اللياسة الجبسية حساسة للرطوبة؛ تحقق من سماح المواصفات بها في المناطق الرطبة، أو استخدم اللياسة الأسمنتية."}]},{"id":"EW-TERM","version":1,"level":"A","name":"معالجة التربة ضد النمل الأبيض","unit":"m2","summary":"رش التربة بمبيد معتمد أسفل البلاطات وحول الأساسات","synonyms":["نمل ابيض","النمل الأبيض","مكافحة النمل","رش مبيد","معالجة التربة","termite","anti-termite"],"vars":[{"id":"location","label":"موقع المعالجة","type":"choice","options":[{"v":"under_slab","label":"أسفل بلاطات الأرضيات","phrase":"للتربة أسفل بلاطات الأرضيات"},{"v":"perimeter","label":"حول الأساسات والجدران الخارجية","phrase":"للتربة حول الأساسات وعلى امتداد الجدران الخارجية"},{"v":"both","label":"أسفل البلاطات وحول الأساسات","phrase":"للتربة أسفل بلاطات الأرضيات وحول الأساسات والجدران الخارجية"}],"required":true},{"id":"warranty","label":"شهادة الضمان","type":"choice","options":[{"v":"yes","label":"مطلوبة","inc":"تقديم شهادة ضمان من الشركة المنفذة لمدة {warranty_years} سنوات","incShort":"شهادة الضمان"},{"v":"no","label":"غير مطلوبة"}],"required":true,"scope":true},{"id":"warranty_years","label":"مدة الضمان","type":"number","unitLabel":"سنة","required":true,"showIf":{"warranty":"yes"}},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطحات المعالجة فعليًا","phrase":"حسب المسطحات المعالجة فعليًا وفق المخططات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"معالجة التربة ضد النمل الأبيض {location} بمبيد معتمد من الجهات المختصة، بالتركيز ومعدل الرش المحددين في المواصفات وتوصيات المصنّع"}],"inc":[{"t":"تسوية التربة وترطيبها قبل الرش"},{"t":"تنفيذ المعالجة بواسطة شركة متخصصة مرخصة"},{"t":"إعادة المعالجة لأي منطقة تتعرض للعبث قبل صب الخرسانة"}],"rules":[]},{"id":"BLD-BLK","version":1,"level":"A","name":"أعمال البلوك","unit":"m2","summary":"جدران وقواطع من البلوك الأسمنتي المصمت والمفرغ والمعزول","synonyms":["بلوك","طوب","مباني","بناء","جدران بلوك","قواطع","بلك","block","masonry"],"vars":[{"id":"block_type","label":"نوع البلوك","type":"choice","options":[{"v":"solid","label":"مصمت","phrase":"بلوك أسمنتي مصمت"},{"v":"hollow","label":"مفرغ","phrase":"بلوك أسمنتي مفرغ"},{"v":"insulated","label":"معزول حراريًا","phrase":"بلوك أسمنتي معزول حراريًا"}],"required":true},{"id":"thickness","label":"السماكة","type":"number","unitLabel":"سم","required":true},{"id":"location","label":"الموقع","type":"choice","options":[{"v":"ext","label":"جدران خارجية","phrase":"للجدران الخارجية"},{"v":"int","label":"جدران وقواطع داخلية","phrase":"للجدران والقواطع الداخلية"},{"v":"fence","label":"أسوار","phrase":"للأسوار"},{"v":"below","label":"أسفل منسوب الأرضيات","phrase":"للجدران أسفل منسوب الأرضيات"}],"required":true},{"id":"lintels","label":"الأعتاب فوق الفتحات","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الأعتاب الخرسانية المسلحة فوق الفتحات","incShort":"الأعتاب"},{"v":"sep","label":"بند مستقل","exc":"الأعتاب الخرسانية"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطحات الصافية مع خصم الفتحات","phrase":"حسب المسطحات الصافية مع خصم الفتحات وفق قاعدة الخصم المحددة في العقد"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"توريد وبناء {block_type} بسماكة {thickness} سم {location}، بمونة أسمنتية بالنسبة المحددة في المواصفات"}],"inc":[{"t":"ملء العراميس وتسويتها"},{"t":"تثبيت شبك الربط بين المداميك حسب المواصفات"},{"t":"ربط البلوك بالأعمدة والجدران الخرسانية"},{"t":"المعالجة بالرش بالماء"}],"rules":[{"type":"warn","when":{"location":"below","block_type":["hollow","insulated"]},"msg":"تحقق من اشتراطات المواصفات لنوع البلوك المستخدم أسفل منسوب الأرض."}]},{"id":"INS-WP","version":1,"level":"A","name":"العزل المائي للأساسات والحمامات","unit":"m2","summary":"عزل الأسطح الملامسة للتربة والمناطق الرطبة والخزانات","synonyms":["عزل مائي","عزل الاساسات","عزل حمامات","عزل خزان","بيتومين","ممبرين","waterproofing"],"vars":[{"id":"location","label":"موقع العزل","type":"choice","options":[{"v":"fdn","label":"الأساسات والعناصر الملامسة للتربة","phrase":"للأسطح الخرسانية الملامسة للتربة (القواعد والميدات والرقاب والجدران)"},{"v":"wet","label":"الحمامات والمطابخ","phrase":"لأرضيات الحمامات والمطابخ والمناطق الرطبة مع رفعه على الجدران بالارتفاع الموضح بالمخططات"},{"v":"tank","label":"الخزانات الأرضية","phrase":"للخزانات الأرضية من الداخل"}],"required":true},{"id":"material","label":"مادة العزل","type":"choice","options":[{"v":"bitumen","label":"دهان بيتوميني","phrase":"بطبقتين من الدهان البيتوميني","disabledIf":{"location":"tank"},"why":"غير مناسب لخزانات مياه الشرب"},{"v":"membrane","label":"لفائف بيتومينية (ممبرين)","phrase":"بلفائف بيتومينية معدلة بسماكة {mem_thk} مم","disabledIf":{"location":"tank"},"why":"غير مناسب لخزانات مياه الشرب"},{"v":"cement","label":"مادة أسمنتية مرنة","phrase":"بمادة عازلة أسمنتية مرنة على طبقتين"}],"required":true,"scope":true},{"id":"mem_thk","label":"سماكة اللفائف","type":"number","unitLabel":"مم","required":true,"showIf":{"material":"membrane"}},{"id":"protection","label":"حماية العزل","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"حماية العزل بألواح حماية حسب المواصفات","incShort":"ألواح الحماية"},{"v":"sep","label":"بند مستقل","exc":"حماية العزل"}],"showIf":{"location":"fdn","material":["bitumen","membrane"]},"required":true,"scope":true},{"id":"flood","label":"اختبار الغمر بالماء","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"اختبار الغمر بالماء للمدة المحددة في المواصفات"},{"v":"sep","label":"بند مستقل","exc":"اختبار الغمر بالماء"}],"showIf":{"location":["wet","tank"]},"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطحات المعزولة شاملة الرفرفات","phrase":"حسب المسطحات المعزولة فعليًا شاملة الرفرفات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"تنفيذ العزل المائي {location} {material}"}],"inc":[{"t":"تنظيف الأسطح وتجهيزها"},{"t":"دهان طبقة الأساس (البرايمر)","when":{"material":["bitumen","membrane"]}},{"t":"التراكب بين اللفائف واللحام بالحرارة حسب توصيات المصنّع","when":{"material":"membrane"}},{"t":"عمل الزوايا المائلة عند التقاء الأسطح"}],"rules":[{"type":"tip","when":{"location":"tank"},"msg":"تأكد أن مادة العزل معتمدة لملامسة مياه الشرب."}]},{"id":"INS-ROOF","version":1,"level":"A","name":"نظام الأسطح المتكامل","unit":"m2","summary":"ميول + عزل مائي + عزل حراري + بلاط في بند واحد","synonyms":["عزل اسطح","عزل الأسطح","عزل السطح","نظام السطح","ميول","خرسانة ميول","عزل حراري","بلاط سطح","roof","roofing"],"vars":[{"id":"screed_min","label":"أقل سماكة لخرسانة الميول","type":"number","unitLabel":"سم","required":true},{"id":"wp","label":"العزل المائي","type":"choice","options":[{"v":"mem2","label":"لفائف بيتومينية على طبقتين","phrase":"طبقتين من اللفائف البيتومينية المعدلة"},{"v":"mem1","label":"لفائف بيتومينية طبقة واحدة","phrase":"طبقة من اللفائف البيتومينية المعدلة"},{"v":"liquid","label":"عزل سائل (بولي يوريثان)","phrase":"طبقة عزل مائي سائل من البولي يوريثان بالسماكة المحددة في المواصفات"}],"required":true,"scope":true},{"id":"thermal","label":"العزل الحراري","type":"choice","options":[{"v":"xps","label":"ألواح بوليسترين مبثوق (XPS)","phrase":"ألواح عزل حراري من البوليسترين المبثوق بسماكة {th_thk} مم"},{"v":"none","label":"بدون عزل حراري"}],"required":true,"scope":true},{"id":"th_thk","label":"سماكة العزل الحراري","type":"number","unitLabel":"مم","required":true,"showIf":{"thermal":"xps"}},{"id":"finish","label":"الطبقة النهائية","type":"choice","options":[{"v":"cement_tile","label":"بلاط أسمنتي","phrase":"بلاط أسمنتي للأسطح على فرشة من الرمل والمونة بالمقاس واللون المعتمدين"},{"v":"porcelain","label":"بلاط بورسلين مانع للانزلاق","phrase":"بلاط بورسلين مانع للانزلاق على فرشة من الرمل والمونة"},{"v":"gravel","label":"طبقة حصى","phrase":"طبقة من الحصى المغسول بالسماكة المحددة في المواصفات"}],"required":true},{"id":"warranty","label":"ضمان العزل","type":"choice","options":[{"v":"yes","label":"مطلوب","inc":"تقديم شهادة ضمان للعزل لمدة {wp_years} سنوات","incShort":"شهادة ضمان العزل"},{"v":"no","label":"غير مطلوب"}],"required":true,"scope":true},{"id":"wp_years","label":"مدة الضمان","type":"number","unitLabel":"سنة","required":true,"showIf":{"warranty":"yes"}},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"flat","label":"المسطح الأفقي دون الرفرفات","phrase":"حسب المسطح الأفقي للسطح دون احتساب رفرفات الدراوي"},{"v":"withup","label":"شاملًا الرفرفات","phrase":"حسب المسطح الأفقي للسطح مضافًا إليه مسطح الرفرفات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"flat","meas":true}],"head":[{"t":"تنفيذ نظام عزل الأسطح المتكامل، ويتكون من: خرسانة ميول خفيفة بأقل سماكة {screed_min} سم باتجاه المصارف، ثم {wp}"},{"t":"، ثم {thermal}","when":{"thermal":"xps"}},{"t":"، ثم طبقة فصل من الجيوتكستايل، ثم {finish}"}],"inc":[{"t":"تنظيف السطح ودهان طبقة الأساس (البرايمر)"},{"t":"رفع العزل المائي على الدراوي بالارتفاع الموضح بالمخططات مع التثبيت والحماية"},{"t":"تجهيز فتحات المصارف بقطع العزل الخاصة"},{"t":"اختبار الغمر بالماء قبل تركيب الطبقات العلوية"},{"t":"فواصل التمدد في طبقة البلاط","when":{"finish":["cement_tile","porcelain"]}}],"rules":[{"type":"warn","when":{"thermal":"none"},"msg":"تحقق من متطلبات العزل الحراري للأسطح في مستندات المشروع قبل اعتماد «بدون عزل حراري»."}]},{"id":"FIN-TILE","version":1,"level":"A","name":"البلاط والسيراميك","unit":"m2","summary":"بلاط الأرضيات والجدران شاملًا الوزرات والترويب","synonyms":["بلاط","سيراميك","بورسلين","رخام","تبليط","ارضيات","وزرات","tiles","ceramic","porcelain"],"vars":[{"id":"surface","label":"السطح","type":"choice","options":[{"v":"floor","label":"أرضيات","phrase":"للأرضيات"},{"v":"wall","label":"جدران","phrase":"للجدران"}],"required":true},{"id":"material","label":"نوع البلاط","type":"choice","options":[{"v":"ceramic","label":"سيراميك","phrase":"سيراميك"},{"v":"porcelain","label":"بورسلين","phrase":"بورسلين"},{"v":"marble","label":"رخام","phrase":"رخام","disabledIf":{"surface":"wall"},"why":"للأرضيات في هذا النموذج"}],"required":true},{"id":"area","label":"طبيعة المكان","type":"choice","options":[{"v":"general","label":"عام","phrase":""},{"v":"wet","label":"حمامات ومطابخ","phrase":" في المناطق الرطبة، مانع للانزلاق"}],"default":"general","showIf":{"surface":"floor"}},{"id":"size","label":"المقاس","type":"choice","options":[{"v":"60x60","label":"60×60 سم","phrase":"مقاس 60×60 سم"},{"v":"60x120","label":"60×120 سم","phrase":"مقاس 60×120 سم"},{"v":"30x60","label":"30×60 سم","phrase":"مقاس 30×60 سم"},{"v":"sched","label":"حسب جدول التشطيبات","phrase":"بالمقاس المحدد في جدول التشطيبات"}],"required":true},{"id":"fixing","label":"طريقة التثبيت","type":"choice","options":[{"v":"adhesive","label":"لاصق أسمنتي","phrase":"بلاصق أسمنتي مناسب لنوع البلاط"},{"v":"mortar","label":"مونة أسمنتية","phrase":"على فرشة من المونة الأسمنتية"}],"required":true},{"id":"skirting","label":"الوزرات","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الوزرات من نفس نوع البلاط بالارتفاع المحدد","incShort":"الوزرات"},{"v":"sep","label":"بند مستقل","exc":"الوزرات"},{"v":"none","label":"غير مطلوبة"}],"showIf":{"surface":"floor"},"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطحات المنفذة فعليًا","phrase":"حسب المسطحات المنفذة فعليًا"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"توريد وتركيب بلاط {material} {surface}{area}، {size}، {fixing}، بالنوع واللون المعتمدين من الاستشاري"}],"inc":[{"t":"تسوية السطح وتجهيزه"},{"t":"القص والتشكيل حول الفتحات والتمديدات"},{"t":"الترويب بمادة ترويب مقاومة للماء باللون المعتمد"},{"t":"حماية البلاط بعد التركيب وتنظيفه"}],"rules":[]},{"id":"FIN-PAINT","version":1,"level":"A","name":"الدهانات","unit":"m2","summary":"دهانات داخلية وخارجية شاملة المعجون والأساس","synonyms":["دهان","دهانات","بوية","صبغ","معجون","بلاستيك","اكريليك","ايبوكسي","paint","painting"],"vars":[{"id":"location","label":"الموقع","type":"choice","options":[{"v":"int_walls","label":"جدران داخلية","phrase":"للجدران الداخلية"},{"v":"ceil","label":"أسقف","phrase":"للأسقف"},{"v":"ext","label":"واجهات خارجية","phrase":"للواجهات الخارجية"}],"required":true},{"id":"paint_type","label":"نوع الدهان","type":"choice","options":[{"v":"plastic","label":"بلاستيك (مائي)","phrase":"دهان بلاستيك مائي","disabledIf":{"location":"ext"},"why":"للداخل فقط"},{"v":"epoxy","label":"إيبوكسي","phrase":"دهان إيبوكسي","disabledIf":{"location":"ext"},"why":"للداخل في هذا النموذج"},{"v":"acrylic","label":"أكريليك خارجي","phrase":"دهان أكريليك خارجي مقاوم للعوامل الجوية","disabledIf":{"location":["int_walls","ceil"]},"why":"للواجهات فقط"},{"v":"texture","label":"دهان محبب (رشة)","phrase":"دهان محبب (رشة) للواجهات","disabledIf":{"location":["int_walls","ceil"]},"why":"للواجهات فقط"}],"required":true},{"id":"putty","label":"المعجون","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"معجون على طبقتين مع الصنفرة","incShort":"المعجون"},{"v":"none","label":"غير مطلوب"}],"showIf":{"location":["int_walls","ceil"]},"required":true,"scope":true},{"id":"coats","label":"عدد الأوجه","type":"choice","options":[{"v":"two","label":"وجهان","phrase":"على وجهين"},{"v":"three","label":"ثلاثة أوجه","phrase":"على ثلاثة أوجه"}],"required":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطحات المدهونة مع خصم الفتحات","phrase":"حسب المسطحات المدهونة فعليًا مع خصم الفتحات"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"{paint_type} {location} {coats} بعد طبقة الأساس، باللون والدرجة المعتمدين من الاستشاري"}],"inc":[{"t":"تنظيف السطح ومعالجة الشقوق"},{"t":"طبقة الأساس المناسبة لنوع الدهان"},{"t":"حماية الأسطح والعناصر المجاورة"}],"rules":[]},{"id":"FIN-DOOR","version":1,"level":"A","name":"الأبواب","unit":"no","summary":"أبواب خشبية ومعدنية ومقاومة للحريق","synonyms":["باب","ابواب","أبواب","باب خشب","باب حديد","باب حريق","door","doors"],"vars":[{"id":"material","label":"نوع الباب","type":"choice","options":[{"v":"wood","label":"خشبي","phrase":"خشبي بحلق من الخشب الصلب وضلفة من الخشب المصنّع"},{"v":"steel","label":"معدني","phrase":"معدني من الصاج المجلفن بإطار معدني"},{"v":"fire","label":"مقاوم للحريق","phrase":"معدني مقاوم للحريق لمدة {fire_min} دقيقة"}],"required":true},{"id":"fire_min","label":"مدة مقاومة الحريق","type":"number","unitLabel":"دقيقة","required":true,"showIf":{"material":"fire"}},{"id":"leaves","label":"عدد الضلف","type":"choice","options":[{"v":"single","label":"ضلفة واحدة","phrase":"بضلفة واحدة"},{"v":"double","label":"ضلفتان","phrase":"بضلفتين"}],"required":true},{"id":"size_mode","label":"المقاس","type":"choice","options":[{"v":"sched","label":"حسب جدول الأبواب","phrase":"بالمقاس والتفاصيل الموضحة في جدول الأبواب"},{"v":"dims","label":"مقاس محدد","phrase":"بمقاس {door_w}×{door_h} سم"}],"default":"sched"},{"id":"door_w","label":"العرض","type":"number","unitLabel":"سم","required":true,"showIf":{"size_mode":"dims"}},{"id":"door_h","label":"الارتفاع","type":"number","unitLabel":"سم","required":true,"showIf":{"size_mode":"dims"}},{"id":"hardware","label":"الإكسسوارات","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الإكسسوارات كاملة (المفصلات والكالون والمقابض والمصدات) حسب جدول الإكسسوارات","incShort":"الإكسسوارات"},{"v":"sep","label":"بند مستقل","exc":"الإكسسوارات"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل باب كامل","phrase":"لكل باب كامل حسب جدول الأبواب"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتركيب باب {material} {leaves}، {size_mode}"}],"inc":[{"t":"التشطيب المحدد في جدول الأبواب"},{"t":"التثبيت بالجدار وضبط الاستقامة"},{"t":"ذراع الغلق الآلي وشهادة اعتماد مقاومة الحريق","when":{"material":"fire"}}],"rules":[]},{"id":"FIN-WIN","version":1,"level":"A","name":"النوافذ الألمنيوم","unit":"m2","summary":"نوافذ ألمنيوم منزلقة ومفصلية وثابتة","synonyms":["نافذة","نوافذ","شباك","شبابيك","المنيوم","ألمنيوم","زجاج","window","windows","aluminium"],"vars":[{"id":"opening","label":"طريقة الفتح","type":"choice","options":[{"v":"sliding","label":"منزلقة (سحاب)","phrase":"منزلقة"},{"v":"casement","label":"مفصلية","phrase":"مفصلية"},{"v":"fixed","label":"ثابتة","phrase":"ثابتة"}],"required":true},{"id":"profile","label":"القطاعات","type":"choice","options":[{"v":"thermal","label":"معزولة حراريًا","phrase":"بقطاعات ألمنيوم معزولة حراريًا (Thermal Break)"},{"v":"standard","label":"عادية","phrase":"بقطاعات ألمنيوم عادية"}],"required":true,"scope":true},{"id":"glass","label":"الزجاج","type":"choice","options":[{"v":"double","label":"مزدوج معزول","phrase":"زجاج مزدوج معزول"},{"v":"single","label":"مفرد","phrase":"زجاج مفرد"}],"required":true,"scope":true},{"id":"glass_tint","label":"لون الزجاج","type":"choice","options":[{"v":"spec","label":"حسب المواصفات","phrase":"باللون والمواصفات المعتمدة"},{"v":"clear","label":"شفاف","phrase":"شفاف"},{"v":"tinted","label":"ملون","phrase":"ملون"},{"v":"reflective","label":"عاكس","phrase":"عاكس"}],"default":"spec"},{"id":"color_finish","label":"تشطيب الألمنيوم","type":"choice","options":[{"v":"powder","label":"دهان بودرة حراري","phrase":"مطلي بالبودرة الحرارية باللون المعتمد"},{"v":"anodized","label":"أنودايز","phrase":"بتشطيب أنودايز باللون المعتمد"}],"required":true},{"id":"mesh","label":"شبك الحشرات","type":"choice","options":[{"v":"inc","label":"مطلوب","inc":"شبك الحماية من الحشرات"},{"v":"none","label":"غير مطلوب"}],"showIf":{"opening":["sliding","casement"]},"required":true,"scope":true},{"id":"unit_basis","label":"وحدة القياس المرجعية","type":"choice","options":[{"v":"m2","label":"متر مربع","unit":"m2","phrase":"حسب مسطح فتحة النافذة الموضح بالمخططات"},{"v":"no","label":"عدد","unit":"no","phrase":"لكل نافذة كاملة حسب جدول النوافذ"}],"meas":true,"required":true,"scope":true}],"head":[{"t":"توريد وتركيب نوافذ ألمنيوم {opening} {profile}، {glass} {glass_tint}، {color_finish}"}],"inc":[{"t":"الإكسسوارات والأقفال"},{"t":"مانعات تسرب المياه والهواء والسيليكون حول الإطار"},{"t":"التثبيت بالجدار وضبط الاستقامة"}],"rules":[],"unitVar":"unit_basis"},{"id":"NET-PIPE","version":1,"level":"A","name":"الأنابيب الانحدارية (صرف صحي وأمطار)","unit":"lm","summary":"أنابيب الصرف الصحي وتصريف الأمطار حسب نطاق العمق","synonyms":["انابيب صرف","أنابيب الصرف","مواسير صرف","خط صرف","صرف صحي","أنابيب أمطار","تصريف امطار","sewer pipe","gravity sewer","storm pipe"],"vars":[{"ref":"net_type"},{"id":"material","label":"مادة الأنابيب","type":"choice","options":[{"v":"upvc","label":"uPVC","phrase":"من بولي فينيل كلورايد غير الملدن (uPVC)"},{"v":"hdpe","label":"HDPE مضلع","phrase":"من البولي إيثيلين عالي الكثافة المضلع (HDPE)"},{"v":"grp","label":"GRP","phrase":"من البوليستر المقوى بالألياف الزجاجية (GRP)"},{"v":"rcp","label":"خرسانية مسلحة","phrase":"خرسانية مسلحة"}],"required":true},{"id":"diameter","label":"القطر الاسمي","type":"number","unitLabel":"مم","required":true},{"ref":"depth_from"},{"ref":"depth_to"},{"ref":"scope_trench"},{"ref":"rock_incl"},{"ref":"groundwater","showIf":{"scope_trench":"inc"}},{"ref":"dewater"},{"ref":"shoring","showIf":{"scope_trench":"inc"}},{"ref":"reinstate","showIf":{"scope_trench":"inc"}},{"id":"tests","label":"الاختبارات","type":"choice","options":[{"v":"both","label":"إحكام + فحص بالكاميرا","inc":"اختبار الإحكام وفحص الخط بالكاميرا التلفزيونية (CCTV)","incShort":"اختبار الإحكام والفحص بالكاميرا"},{"v":"tight","label":"اختبار الإحكام فقط","inc":"اختبار الإحكام"},{"v":"sep","label":"بند مستقل","exc":"الاختبارات والفحص بالكاميرا"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"c2c","label":"من مركز منهل إلى مركز منهل","phrase":"على محور الخط من مركز المنهل إلى مركز المنهل التالي"},{"v":"faces","label":"بين الأوجه الداخلية للمناهل","phrase":"على محور الخط بين الأوجه الداخلية للمناهل"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"meas":true,"required":true}],"head":[{"t":"توريد وتمديد أنابيب {net_type} انحدارية {material} بقطر اسمي {diameter} مم وبالفئة المحددة في المواصفات، بعمق من {depth_from} إلى {depth_to} م، وبالميول والمناسيب الموضحة بالمخططات"}],"inc":[{"t":"الوصلات والجوانات والقطع الخاصة"},{"t":"الربط بالمناهل"}],"rules":[{"type":"error","when":{"$gte":["depth_from","depth_to"]},"msg":"عمق البداية يجب أن يكون أقل من عمق النهاية."},{"type":"warn","when":{"net_type":"sewer","material":"rcp"},"msg":"تأكد من اشتراط بطانة مقاومة للتآكل للأنابيب الخرسانية في شبكات الصرف الصحي."}]},{"id":"NET-MH","version":1,"level":"A","name":"المناهل وغرف التفتيش","unit":"no","summary":"مناهل الصرف الصحي والأمطار حسب نطاق العمق","synonyms":["منهل","مناهل","غرفة تفتيش","غرف تفتيش","بيارة","manhole","manholes"],"vars":[{"ref":"net_type"},{"id":"mh_type","label":"نوع المنهل","type":"choice","options":[{"v":"precast","label":"حلقات سابقة الصب","phrase":"من حلقات خرسانية سابقة الصب"},{"v":"cast","label":"خرسانة مسلحة بالموقع","phrase":"من الخرسانة المسلحة المصبوبة بالموقع"}],"required":true},{"id":"diameter","label":"القطر الداخلي","type":"number","unitLabel":"مم","required":true},{"ref":"depth_from"},{"ref":"depth_to"},{"id":"lining","label":"البطانة الداخلية","type":"choice","options":[{"v":"inc","label":"مطلوبة","inc":"بطانة داخلية مقاومة للتآكل حسب المواصفات","incShort":"البطانة المقاومة للتآكل"},{"v":"none","label":"غير مطلوبة"}],"showIf":{"net_type":"sewer"},"required":true,"scope":true},{"id":"cover","label":"فئة الغطاء","type":"choice","options":[{"v":"heavy","label":"للطرق (أحمال ثقيلة)","inc":"غطاء وإطار من حديد الزهر المرن لفئة التحميل المناسبة لمواقع الطرق حسب المواصفات","incShort":"غطاء حديد زهر للطرق"},{"v":"light","label":"للأرصفة والممرات","inc":"غطاء وإطار من حديد الزهر المرن لفئة التحميل المناسبة للأرصفة والممرات","incShort":"غطاء حديد زهر للأرصفة"}],"required":true,"scope":true},{"id":"excav","label":"الحفر والردم حول المنهل","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الحفر والردم والدمك حول المنهل","incShort":"الحفر والردم"},{"v":"sep","label":"بند مستقل","exc":"الحفر والردم حول المنهل"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل منهل كامل حسب نطاق العمق","phrase":"لكل منهل كامل حسب نطاق العمق المحدد في البند"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتنفيذ مناهل {net_type} {mh_type} بقطر داخلي {diameter} مم، بعمق من {depth_from} إلى {depth_to} م"}],"inc":[{"t":"القاعدة الخرسانية وتشكيل القنوات الداخلية (البنشينج)"},{"t":"السلالم الداخلية حسب المواصفات"},{"t":"الوصلات المرنة مع الأنابيب"},{"t":"اختبار الإحكام"}],"rules":[{"type":"error","when":{"$gte":["depth_from","depth_to"]},"msg":"عمق البداية يجب أن يكون أقل من عمق النهاية."}]},{"id":"NET-HC-SEW","version":1,"level":"A","name":"التوصيلات المنزلية للصرف","unit":"no","summary":"توصيلة من حد الملكية إلى الخط الرئيسي","synonyms":["توصيلة منزلية","توصيلات منزلية صرف","وصلة منزلية","ربط منزلي","house connection"],"vars":[{"id":"material","label":"مادة الأنبوب","type":"choice","options":[{"v":"upvc","label":"uPVC","phrase":"من أنابيب uPVC"},{"v":"hdpe","label":"HDPE","phrase":"من أنابيب HDPE"}],"required":true},{"id":"dia","label":"قطر الأنبوب","type":"number","unitLabel":"مم","required":true},{"id":"max_len","label":"أقصى طول للتوصيلة","type":"number","unitLabel":"م","required":true},{"id":"connection","label":"طريقة الربط","type":"choice","options":[{"v":"mh","label":"بالمنهل","phrase":"وربطها بأقرب منهل على الخط الرئيسي"},{"v":"saddle","label":"بالخط بقطعة سرجية","phrase":"وربطها بالخط الرئيسي بقطعة وصل سرجية"}],"required":true},{"id":"ic","label":"غرفة التفتيش المنزلية","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"غرفة تفتيش منزلية عند حد الملكية مع غطائها","incShort":"غرفة التفتيش المنزلية"},{"v":"sep","label":"بند مستقل","exc":"غرفة التفتيش المنزلية"}],"required":true,"scope":true},{"ref":"reinstate"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل توصيلة كاملة","phrase":"لكل توصيلة كاملة"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتنفيذ توصيلة صرف صحي منزلية {material} بقطر {dia} مم وبطول لا يتجاوز {max_len} م، {connection}"}],"inc":[{"t":"الحفر والفرشة والردم والدمك"},{"t":"القطع الخاصة"},{"t":"اختبار الإحكام"}],"rules":[]},{"id":"NET-GULLY","version":1,"level":"A","name":"مصائد مياه الأمطار","unit":"no","summary":"مصائد الأمطار مع وصلتها بالشبكة","synonyms":["مصيدة","مصائد","مصائد امطار","جلي","فتحة تصريف","gully","catch basin","inlet"],"vars":[{"id":"g_type","label":"نوع المصيدة","type":"choice","options":[{"v":"kerb","label":"مصيدة بردورة","phrase":"من نوع مصيدة البردورة"},{"v":"grating","label":"مصيدة بشبكة أرضية","phrase":"من نوع المصيدة ذات الشبكة الأرضية"}],"required":true},{"id":"body","label":"جسم المصيدة","type":"choice","options":[{"v":"precast","label":"خرسانية سابقة الصب","phrase":"بجسم خرساني سابق الصب"},{"v":"cast","label":"خرسانة مصبوبة بالموقع","phrase":"بجسم من الخرسانة المصبوبة بالموقع"}],"required":true},{"id":"dia","label":"قطر أنبوب الوصلة","type":"number","unitLabel":"مم","required":true},{"id":"len","label":"أقصى طول للوصلة","type":"number","unitLabel":"م","required":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل مصيدة كاملة مع وصلتها","phrase":"لكل مصيدة كاملة مع وصلتها"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتنفيذ مصيدة مياه أمطار {g_type} {body}، مع غطاء وشبكة من حديد الزهر المرن لفئة التحميل المناسبة، وأنبوب وصل بقطر {dia} مم وبطول لا يتجاوز {len} م إلى أقرب منهل"}],"inc":[{"t":"الحفر والردم والدمك"},{"t":"القاعدة الخرسانية"},{"t":"الربط بالمنهل أو الخط"},{"t":"ضبط المنسوب مع سطح الطريق"}],"rules":[]},{"id":"NET-WPIPE","version":1,"level":"A","name":"أنابيب شبكات المياه","unit":"lm","summary":"أنابيب المياه شاملة القطع والاختبار والتعقيم","synonyms":["انابيب مياه","أنابيب المياه","مواسير مياه","خط مياه","شبكة مياه","water pipe","water main"],"vars":[{"id":"material","label":"مادة الأنابيب","type":"choice","options":[{"v":"hdpe","label":"HDPE","phrase":"من البولي إيثيلين عالي الكثافة (HDPE)"},{"v":"di","label":"حديد مرن (DI)","phrase":"من الحديد المرن (Ductile Iron) المبطن بالأسمنت"},{"v":"upvc","label":"uPVC","phrase":"من uPVC"}],"required":true},{"id":"diameter","label":"القطر الاسمي","type":"number","unitLabel":"مم","required":true},{"ref":"pn"},{"ref":"scope_trench"},{"ref":"rock_incl"},{"ref":"groundwater","showIf":{"scope_trench":"inc"}},{"ref":"dewater"},{"ref":"shoring","showIf":{"scope_trench":"inc"}},{"ref":"reinstate","showIf":{"scope_trench":"inc"}},{"id":"fittings","label":"القطع الخاصة وكتل التثبيت","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"القطع الخاصة (الأكواع والمشتركات والمسلوبات) وكتل التثبيت الخرسانية","incShort":"القطع الخاصة وكتل التثبيت"},{"v":"sep","label":"بند مستقل","exc":"القطع الخاصة"}],"required":true,"scope":true},{"id":"tests","label":"الاختبار والتعقيم","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"اختبار الضغط الهيدروستاتيكي والغسيل والتعقيم حسب المواصفات","incShort":"اختبار الضغط والتعقيم"},{"v":"sep","label":"بند مستقل","exc":"اختبار الضغط والتعقيم"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"axis","label":"على المحور دون خصم القطع والمحابس","phrase":"على محور الخط دون خصم أطوال القطع الخاصة والمحابس"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"axis","meas":true}],"head":[{"t":"توريد وتمديد أنابيب مياه {material} بقطر اسمي {diameter} مم وفئة ضغط PN {pn}، بالعمق والمسار الموضحين بالمخططات"}],"inc":[{"t":"الوصلات والجوانات"},{"t":"شريط التحذير والكشف فوق الخط"}],"rules":[]},{"id":"NET-VALVE","version":1,"level":"A","name":"المحابس وغرفها","unit":"no","summary":"محابس بوابية وفراشة وهواء وغسيل مع الغرف","synonyms":["محبس","محابس","بلف","صمام","غرفة محبس","valve","gate valve","air valve"],"vars":[{"id":"valve_type","label":"نوع المحبس","type":"choice","options":[{"v":"gate","label":"بوابي","phrase":"محبس بوابي (Gate Valve)"},{"v":"butterfly","label":"فراشة","phrase":"محبس فراشة (Butterfly Valve)"},{"v":"air","label":"تصريف هواء","phrase":"محبس تصريف هواء (Air Valve)"},{"v":"washout","label":"غسيل","phrase":"محبس غسيل (Washout)"}],"required":true},{"id":"diameter","label":"القطر","type":"number","unitLabel":"مم","required":true},{"ref":"pn"},{"id":"chamber","label":"غرفة المحبس","type":"choice","options":[{"v":"inc","label":"غرفة خرسانية ضمن البند","inc":"غرفة محبس من الخرسانة المسلحة بالأبعاد الموضحة بالمخططات مع غطاء من حديد الزهر","incShort":"غرفة المحبس"},{"v":"box","label":"صندوق سطحي بدل الغرفة","inc":"صندوق سطحي من حديد الزهر مع ماسورة حماية لعمود التشغيل","incShort":"الصندوق السطحي"},{"v":"sep","label":"بند مستقل","exc":"غرفة المحبس"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل محبس كامل","phrase":"لكل محبس كامل مع ملحقاته"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتركيب {valve_type} بقطر {diameter} مم وفئة ضغط PN {pn}"}],"inc":[{"t":"القطع الخاصة ووصلات الربط بالخط"},{"t":"الحفر والردم"},{"t":"الاختبار مع الخط"}],"rules":[]},{"id":"NET-HC-WAT","version":1,"level":"A","name":"التوصيلات المنزلية للمياه","unit":"no","summary":"توصيلة من الخط الرئيسي إلى صندوق العداد","synonyms":["توصيلة مياه","توصيلات مياه منزلية","وصلة مياه","عداد","صندوق عداد","water connection"],"vars":[{"id":"dia","label":"قطر التوصيلة","type":"number","unitLabel":"مم","required":true},{"id":"max_len","label":"أقصى طول للتوصيلة","type":"number","unitLabel":"م","required":true},{"id":"meter_box","label":"صندوق العداد","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"صندوق العداد عند حد الملكية مع محبس قبل العداد","incShort":"صندوق العداد"},{"v":"sep","label":"بند مستقل","exc":"صندوق العداد"}],"required":true,"scope":true},{"id":"meter","label":"العداد","type":"choice","options":[{"v":"inc","label":"توريد وتركيب ضمن البند","inc":"توريد وتركيب العداد","incShort":"العداد"},{"v":"sep","label":"خارج البند","exc":"توريد العداد"}],"required":true,"scope":true},{"ref":"reinstate"},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل توصيلة كاملة","phrase":"لكل توصيلة كاملة"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتنفيذ توصيلة مياه منزلية من أنابيب HDPE بقطر {dia} مم وبطول لا يتجاوز {max_len} م، شاملة قطعة السرج ومحبس السرج على الخط الرئيسي"}],"inc":[{"t":"الحفر والفرشة والردم والدمك"},{"t":"اختبار الضغط والتعقيم"}],"rules":[{"type":"tip","when":{"meter":"inc"},"msg":"تحقق من العقد: في بعض المشاريع تورّد الجهة المشغلة العداد."}]},{"id":"NET-HYD","version":1,"level":"A","name":"حنفيات الحريق","unit":"no","summary":"حنفيات حريق فوق الأرض وتحتها مع المحبس والوصلة","synonyms":["حنفية حريق","حنفيات حريق","هايدرنت","fire hydrant","hydrant"],"vars":[{"id":"h_type","label":"نوع الحنفية","type":"choice","options":[{"v":"above","label":"عمودية فوق الأرض","phrase":"حنفية حريق عمودية فوق سطح الأرض"},{"v":"below","label":"أرضية مع صندوق","phrase":"حنفية حريق أرضية تحت سطح الأرض مع صندوقها"}],"required":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"each","label":"لكل حنفية كاملة","phrase":"لكل حنفية كاملة مع محبسها ووصلتها"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"each","meas":true}],"head":[{"t":"توريد وتركيب {h_type}، بعدد المخارج وأقطارها وفئة الضغط المحددة في المواصفات"}],"inc":[{"t":"محبس عزل بوابي على وصلة الحنفية"},{"t":"وصلة الربط بالخط الرئيسي (المشترك وأنبوب الوصل)"},{"t":"كتلة التثبيت الخرسانية وطبقة الحصى للتصريف"},{"t":"الدهان باللون المعتمد"},{"t":"الاختبار مع الشبكة"}],"rules":[]},{"id":"RD-REINST","version":1,"level":"A","name":"إعادة السفلتة فوق الخنادق","unit":"m2","summary":"قص وإزالة ثم أساس حصوي ثم أسفلت فوق خنادق الشبكات","synonyms":["اعادة سفلتة","إعادة السفلتة","ترقيع","اعادة الرصف","قص اسفلت","reinstatement"],"vars":[{"id":"width","label":"العرض","type":"choice","options":[{"v":"trench","label":"بعرض الخندق","phrase":"بعرض الخندق"},{"v":"overlap","label":"بعرض الخندق مع زيادة جانبية","phrase":"بعرض الخندق مع زيادة {overlap} سم من كل جانب"}],"required":true},{"id":"overlap","label":"الزيادة من كل جانب","type":"number","unitLabel":"سم","required":true,"showIf":{"width":"overlap"}},{"id":"base_thk","label":"سماكة طبقة الأساس","type":"number","unitLabel":"سم","required":true},{"id":"asph_layers","label":"طبقات الأسفلت","type":"choice","options":[{"v":"one","label":"طبقة سطحية","phrase":"طبقة أسفلتية سطحية"},{"v":"two","label":"طبقتان (رابطة وسطحية)","phrase":"طبقتين أسفلتيتين (رابطة وسطحية)"}],"required":true},{"id":"asph_thk","label":"السماكة الإجمالية للأسفلت","type":"number","unitLabel":"مم","required":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"المسطح المعاد رصفه فعليًا","phrase":"حسب المسطح المعاد رصفه فعليًا بالعرض المحدد"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"إعادة الرصف فوق الخنادق {width}، بعد قص الأسفلت القائم بالمنشار بخطوط مستقيمة، وتشمل طبقة أساس حصوي بسماكة {base_thk} سم مدموكة على طبقات، و{asph_layers} بسماكة إجمالية {asph_thk} مم بعد الدمك"}],"inc":[{"t":"إزالة الأسفلت والطبقات المكسورة ونقلها إلى المقالب المعتمدة"},{"t":"الرش التأسيسي واللاصق"},{"t":"مطابقة منسوب السطح الجديد مع الطريق القائم"}],"rules":[],"dedicated":"reinstate","covers":["reinstate"]},{"id":"RD-BASE","version":1,"level":"A","name":"طبقات الأساس للطرق","unit":"m3","summary":"أساس مساعد وأساس حصوي بالسماكة المحددة","synonyms":["طبقة اساس","أساس حصوي","أساس مساعد","بيس كورس","سب بيس","base course","subbase"],"vars":[{"id":"layer","label":"الطبقة","type":"choice","options":[{"v":"subbase","label":"أساس مساعد","phrase":"أساس مساعد (Subbase)"},{"v":"base","label":"أساس حصوي","phrase":"أساس حصوي (Aggregate Base Course)"}],"required":true},{"id":"thk","label":"السماكة بعد الدمك","type":"number","unitLabel":"سم","required":true},{"id":"subgrade","label":"تجهيز طبقة القاعدة","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"تجهيز طبقة القاعدة وتسويتها ودمكها قبل الفرد","incShort":"تجهيز القاعدة"},{"v":"sep","label":"بند مستقل","exc":"تجهيز طبقة القاعدة"}],"required":true,"scope":true},{"ref":"density_tests"},{"id":"unit_basis","label":"وحدة القياس المرجعية","type":"choice","options":[{"v":"m3","label":"متر مكعب","unit":"m3","phrase":"حسب الحجم بعد الدمك وفق الأبعاد الموضحة في المقاطع النموذجية"},{"v":"m2","label":"متر مربع","unit":"m2","phrase":"حسب المسطح المنفذ بالسماكة المحددة"}],"meas":true,"required":true,"scope":true}],"head":[{"t":"توريد وفرد ودمك طبقة {layer} بسماكة {thk} سم بعد الدمك، من مواد مطابقة للتدرج والخواص المحددة في المواصفات، على طبقات حتى تحقيق نسبة الدمك المحددة"}],"inc":[{"t":"رش المياه اللازمة للدمك"},{"t":"ضبط الميول والمناسيب حسب المقاطع النموذجية"}],"rules":[],"unitVar":"unit_basis"},{"id":"RD-ASPH","version":1,"level":"A","name":"طبقة الأسفلت","unit":"m2","summary":"طبقة سطحية أو رابطة من خلطة أسفلتية ساخنة","synonyms":["اسفلت","أسفلت","سفلتة","طبقة سطحية","طبقة رابطة","asphalt","wearing course"],"vars":[{"id":"layer","label":"الطبقة","type":"choice","options":[{"v":"wearing","label":"سطحية","phrase":"سطحية"},{"v":"binder","label":"رابطة","phrase":"رابطة"}],"required":true},{"id":"thk","label":"السماكة بعد الدمك","type":"number","unitLabel":"مم","required":true},{"id":"tack","label":"الرش اللاصق","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الرش اللاصق (Tack Coat)"},{"v":"sep","label":"بند مستقل","exc":"الرش اللاصق"},{"v":"na","label":"لا ينطبق"}],"required":true,"scope":true},{"id":"prime","label":"الرش التأسيسي على طبقة الأساس","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"الرش التأسيسي (Prime Coat) على طبقة الأساس"},{"v":"sep","label":"بند مستقل","exc":"الرش التأسيسي"},{"v":"na","label":"لا ينطبق (فوق طبقة أسفلتية)"}],"required":true,"scope":true},{"id":"unit_basis","label":"وحدة القياس المرجعية","type":"choice","options":[{"v":"m2","label":"متر مربع","unit":"m2","phrase":"حسب المسطح المنفذ بالسماكة المحددة، دون احتساب أي زيادة في السماكة"},{"v":"ton","label":"طن","unit":"ton","phrase":"حسب الأوزان المثبتة بتذاكر الموازين المعتمدة"}],"meas":true,"required":true,"scope":true}],"head":[{"t":"توريد وفرد ودمك طبقة أسفلتية {layer} بسماكة {thk} مم بعد الدمك، من خلطة أسفلتية ساخنة بالتدرج ونوع الأسفلت المحددين في المواصفات"}],"inc":[{"t":"تنظيف السطح"},{"t":"الدمك حتى الكثافة المطلوبة"},{"t":"ضبط الميول والمناسيب"},{"t":"أخذ العينات اللبية لإثبات السماكة والكثافة"}],"rules":[],"unitVar":"unit_basis"},{"id":"RD-CURB","version":1,"level":"A","name":"البردورات","unit":"lm","summary":"بردورات طرق وحدائق ومائلة سابقة الصب","synonyms":["بردورة","بردورات","بلدورة","حجر رصيف","curb","kerb"],"vars":[{"id":"c_type","label":"نوع البردورة","type":"choice","options":[{"v":"road","label":"بردورة طرق رأسية","phrase":"للطرق (رأسية)"},{"v":"mount","label":"بردورة مائلة قابلة للعبور","phrase":"مائلة قابلة للعبور"},{"v":"garden","label":"بردورة حدائق","phrase":"للحدائق والممرات"}],"required":true},{"id":"base","label":"القاعدة والظهر الخرساني","type":"choice","options":[{"v":"inc","label":"ضمن البند","inc":"القاعدة والظهر الخرساني من الخرسانة العادية","incShort":"القاعدة الخرسانية"},{"v":"sep","label":"بند مستقل","exc":"القاعدة والظهر الخرساني"}],"required":true,"scope":true},{"id":"paint","label":"دهان البردورات","type":"choice","options":[{"v":"inc","label":"مطلوب","inc":"دهان البردورات بالألوان المرورية المعتمدة","incShort":"الدهان المروري"},{"v":"none","label":"غير مطلوب"}],"required":true,"scope":true},{"id":"meas","label":"طريقة القياس المرجعية","type":"choice","options":[{"v":"net","label":"الطول المنفذ شاملًا المنحنيات","phrase":"على طول البردورة المنفذة شاملة القطع المنحنية"},{"v":"contract","label":"حسب العقد","phrase":"وفق طريقة القياس المنصوص عليها في العقد"}],"default":"net","meas":true}],"head":[{"t":"توريد وتركيب بردورات خرسانية سابقة الصب {c_type} بالمقاسات الموضحة بالمخططات"}],"inc":[{"t":"الحفر والتسوية للقاعدة"},{"t":"التركيب بالخطوط والمناسيب المطلوبة"},{"t":"ترويب الفواصل بالمونة"},{"t":"القطع المنحنية عند المنعطفات"}],"rules":[]}],"basketRules":[{"token":"spoil_haul","msg":"تكرار محتمل: يوجد بند مستقل لنقل النواتج، وبند آخر يشمل النقل ضمن سعره. راجع أحدهما."},{"token":"trench_exc","msg":"تكرار محتمل: يوجد بند مستقل لحفر الخنادق، وبند أنابيب يشمل الحفر والردم ضمن سعره. راجع أحدهما."},{"token":"reinstate","msg":"تكرار محتمل: يوجد بند مستقل لإعادة السفلتة، وبند آخر يشمل إعادة السطح لأصله. راجع أحدهما."}],"presets":[{"id":"p-fdn","label":"حفر قواعد منفصلة","family":"EW-EXC-FDN","values":{"fdn_type":"isolated"}},{"id":"p-blind","label":"خرسانة نظافة","family":"CON-PLN","values":{"element":"blinding"}},{"id":"p-rc-ftg","label":"خرسانة مسلحة للقواعد","family":"CON-RC","values":{"element":"footings"}},{"id":"p-rc-col","label":"خرسانة مسلحة للأعمدة","family":"CON-RC","values":{"element":"columns"}},{"id":"p-rc-slab","label":"خرسانة الأسقف والكمرات","family":"CON-RC","values":{"element":"slabs"}},{"id":"p-bkf","label":"ردم حول الأساسات","family":"EW-BKF","values":{"location":"around"}},{"id":"p-pls-int","label":"لياسة داخلية للجدران","family":"PLS-CEM","values":{"location":"int_walls"}},{"id":"p-pls-ext","label":"لياسة خارجية","family":"PLS-CEM","values":{"location":"ext"}}]}</script>
 </head>
 <body data-view="home">
 <header class="top">
@@ -38,6 +251,792 @@
     <div class="row-btns"><button type="button" class="btn" data-action="close-copy">إغلاق</button></div>
   </div>
 </div>
-<script src="app.js"></script>
+<script>
+/* مرجع بنود BOQ
+   يعمل بالكامل داخل المتصفح: مكتبة JSON + قوالب وصف + سلة في localStorage. لا خادم ولا API. */
+(function () {
+  'use strict';
+
+  /* ---------- أدوات عامة ---------- */
+  var MISS = '';
+  var STORE_KEY = 'boq-ref-basket-v1';
+  var AR_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٫': '.', '،': '.' };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function normDigits(s) { return String(s).replace(/[٠-٩٫،]/g, function (c) { return AR_DIGITS[c]; }); }
+  function norm(s) {
+    return normDigits(String(s || ''))
+      .replace(/[ً-ْٰـ]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function isNum(v) { return v !== undefined && v !== null && /^\d+(\.\d+)?$/.test(String(v)); }
+
+  /* ---------- المكتبة ---------- */
+  var LIB = null, FAM = {}, GROUP = {};
+
+  function prepare(lib) {
+    lib.groups.forEach(function (g) { GROUP[g.id] = g; });
+    lib.families.forEach(function (f) { f.groups = []; });
+    var byId = {};
+    lib.families.forEach(function (f) { byId[f.id] = f; });
+    lib.groups.forEach(function (g) {
+      g.sections.forEach(function (s) {
+        s.families.forEach(function (id) {
+          if (!byId[id]) throw new Error('عائلة غير معرّفة في المجموعات: ' + id);
+          if (byId[id].groups.indexOf(g.id) === -1) byId[id].groups.push(g.id);
+        });
+      });
+    });
+    lib.families.forEach(function (f) {
+      f.vars = f.vars.map(function (v) {
+        if (!v.ref) return v;
+        var base = lib.sharedVars[v.ref];
+        if (!base) throw new Error('متغير مشترك غير معرّف: ' + v.ref);
+        var out = Object.assign({}, base);
+        Object.keys(v).forEach(function (k) { if (k !== 'ref') out[k] = v[k]; });
+        out.id = v.ref; out.shared = true;
+        return out;
+      });
+      f.varMap = {};
+      f.vars.forEach(function (v) { f.varMap[v.id] = v; });
+      FAM[f.id] = f;
+    });
+    LIB = lib;
+  }
+
+  /* ---------- الشروط ---------- */
+  function cond(c, vals) {
+    if (!c) return true;
+    return Object.keys(c).every(function (k) {
+      var exp = c[k];
+      if (k === '$not') return !cond(exp, vals);
+      if (k === '$any') return exp.some(function (x) { return cond(x, vals); });
+      if (k === '$all') return exp.every(function (x) { return cond(x, vals); });
+      if (k === '$gte') {
+        var a = vals[exp[0]], b = vals[exp[1]];
+        return isNum(a) && isNum(b) && Number(a) >= Number(b);
+      }
+      var v = vals[k];
+      if (exp === '$set') return v !== undefined && v !== null && v !== '';
+      if (Array.isArray(exp)) return exp.indexOf(v) !== -1;
+      return v === exp;
+    });
+  }
+
+  /* القيم الفعلية: تُطبّق الإظهار الشرطي والقيم الافتراضية وتلغي الخيارات المتعارضة */
+  function effective(fam, raw) {
+    var eff = {}, visible = {}, cleared = [];
+    fam.vars.forEach(function (v) {
+      if (!cond(v.showIf, eff)) return;
+      visible[v.id] = true;
+      var val = raw[v.id];
+      if ((val === undefined || val === null || val === '') && v.default !== undefined) val = v.default;
+      if (v.type === 'choice' && val !== undefined && val !== null) {
+        var opt = findOpt(v, val);
+        if (!opt) val = undefined;
+        else if (opt.disabledIf && cond(opt.disabledIf, eff)) { cleared.push({ v: v, opt: opt }); val = undefined; }
+      }
+      if (v.type === 'number' && val !== undefined && val !== null && val !== '') {
+        val = normDigits(val).trim();
+      }
+      if (val !== undefined && val !== null && val !== '') eff[v.id] = val;
+    });
+    return { eff: eff, visible: visible, cleared: cleared };
+  }
+  function findOpt(v, val) {
+    for (var i = 0; i < (v.options || []).length; i++) if (v.options[i].v === val) return v.options[i];
+    return null;
+  }
+
+  /* ---------- توليد الوصف ---------- */
+  function generate(fam, raw) {
+    var st = effective(fam, raw);
+    var missing = {}, invalid = {};
+
+    function resolve(text) {
+      return String(text).replace(/\{(@?)([\w]+)\}/g, function (m, frag, id) {
+        if (frag) return LIB.fragments[id] || '';
+        var v = fam.varMap[id];
+        if (!v || !st.visible[id]) return '';
+        var val = st.eff[id];
+        if (val === undefined) { missing[id] = true; return MISS; }
+        if (v.type === 'choice') {
+          var o = findOpt(v, val);
+          return resolve(o.phrase !== undefined ? o.phrase : o.label);
+        }
+        if (v.type === 'number' && !isNum(val)) { invalid[id] = true; return MISS; }
+        return val;
+      });
+    }
+
+    fam.vars.forEach(function (v) {
+      if (!st.visible[v.id]) return;
+      var val = st.eff[v.id];
+      if (v.required && val === undefined) missing[v.id] = true;
+      if (v.type === 'number' && val !== undefined && !isNum(val)) invalid[v.id] = true;
+    });
+
+    var head = fam.head.filter(function (p) { return cond(p.when, st.eff); })
+      .map(function (p) { return resolve(p.t); }).join('');
+
+    var incs = [], incsShort = [], excs = [], covers = (fam.covers || []).slice(), measPhrase = '', unitKey = fam.unit;
+    (fam.inc || []).forEach(function (p) { if (cond(p.when, st.eff)) incs.push(resolve(p.t)); });
+    fam.vars.forEach(function (v) {
+      if (!st.visible[v.id] || v.type !== 'choice') return;
+      var val = st.eff[v.id]; if (val === undefined) return;
+      var o = findOpt(v, val);
+      if (o.inc) { incs.push(resolve(o.inc)); incsShort.push(resolve(o.incShort || o.inc)); }
+      if (o.exc) excs.push(resolve(o.exc));
+      if (o.covers) covers = covers.concat(o.covers);
+      if (v.meas && o.phrase) measPhrase = resolve(o.phrase);
+      if (fam.unitVar === v.id) unitKey = o.unit;
+    });
+    if (fam.unitVar && st.eff[fam.unitVar] === undefined) unitKey = null;
+    var unit = unitKey ? LIB.units[unitKey] : null;
+
+    var full = head +
+      (incs.length ? '، ويشمل السعر ' + incs.join('، و') : '') +
+      (excs.length ? '، ولا يشمل ' + excs.join('، و') + ' (تُقاس في بنود مستقلة)' : '') +
+      '، ' + LIB.fragments.REF + '.' +
+      (measPhrase && unit ? ' ويُقاس ' + unit.by + ' ' + measPhrase + '.' : '');
+    var short = head +
+      (incsShort.length ? '، شاملًا ' + incsShort.join('، و') : '') +
+      (excs.length ? '، دون ' + excs.join('، و') : '') + '.';
+    full += ' ' + LIB.fragments.CLOSING;
+    short += ' ' + LIB.fragments.CLOSING;
+
+    var warns = [], tips = [], errors = [];
+    (fam.rules || []).forEach(function (r) {
+      if (!cond(r.when, st.eff)) return;
+      (r.type === 'error' ? errors : r.type === 'warn' ? warns : tips).push(r.msg);
+    });
+    Object.keys(invalid).forEach(function (id) { errors.push('القيمة في حقل «' + fam.varMap[id].label + '» يجب أن تكون رقمًا.'); });
+
+    function finish(s) {
+      s = s.replace(/\s+/g, ' ').replace(/\s+([،.])/g, '$1').replace(/،\s*،/g, '،').replace(/\.\./g, '.').trim();
+      return { plain: s.split(MISS).join('(__)'), html: esc(s).split(MISS).join('<mark class="miss" title="بيانات ناقصة">(__)</mark>') };
+    }
+    var f = finish(full), sh = finish(short);
+    var missList = fam.vars.filter(function (v) { return missing[v.id]; })
+      .map(function (v) { return { id: v.id, label: v.label }; });
+
+    return {
+      full: f.plain, fullHtml: f.html, short: sh.plain, shortHtml: sh.html,
+      unit: unit, missing: missList, missingSet: missing, warns: warns, tips: tips, errors: errors,
+      cleared: st.cleared, visible: st.visible, eff: st.eff, covers: covers
+    };
+  }
+
+  /* ---------- البحث ---------- */
+  var INDEX = [];
+  function buildIndex() {
+    INDEX = [];
+    LIB.families.forEach(function (f) {
+      var opts = [];
+      f.vars.forEach(function (v) { (v.options || []).forEach(function (o) { opts.push(o.label); }); });
+      INDEX.push({
+        kind: 'family', id: f.id, fam: f,
+        fields: [
+          { w: 6, t: norm(f.name) },
+          { w: 5, t: norm(f.synonyms.join(' | ')) },
+          { w: 3, t: norm(f.summary + ' ' + f.id) },
+          { w: 2, t: norm(f.groups.map(function (g) { return GROUP[g].name; }).join(' ')) },
+          { w: 1, t: norm(opts.join(' | ')) }
+        ]
+      });
+    });
+    LIB.presets.forEach(function (p) {
+      INDEX.push({ kind: 'preset', id: p.id, preset: p, fam: FAM[p.family], fields: [{ w: 7, t: norm(p.label) }, { w: 1, t: norm(FAM[p.family].name) }] });
+    });
+  }
+  function search(q) {
+    var toks = norm(q).split(' ').filter(Boolean);
+    if (!toks.length) return [];
+    var res = [];
+    INDEX.forEach(function (e) {
+      var score = 0;
+      var ok = toks.every(function (t) {
+        var best = 0;
+        e.fields.forEach(function (fl) {
+          var i = fl.t.indexOf(t);
+          if (i === -1) {
+            if (t.length > 2 && t.indexOf('ال') === 0) i = fl.t.indexOf(t.slice(2));
+            if (i === -1) return;
+          }
+          var wordStart = i === 0 || /[\s|]/.test(fl.t.charAt(i - 1)) || fl.t.substr(i - 2, 2) === 'ال';
+          best = Math.max(best, fl.w + (wordStart ? 1 : 0));
+        });
+        score += best;
+        return best > 0;
+      });
+      if (ok) res.push({ e: e, score: score + (e.kind === 'preset' ? 0.5 : 0) });
+    });
+    res.sort(function (a, b) { return b.score - a.score; });
+    return res.slice(0, 9).map(function (r) { return r.e; });
+  }
+
+  /* ---------- الحالة والتخزين ---------- */
+  var state = {
+    view: 'home', famId: null, raw: {}, mode: 'short',
+    manual: { short: null, full: null }, textEdit: false,
+    editIndex: null, basket: [], storageOk: true, query: '', confirmClear: false
+  };
+  var lastDeleted = null;
+
+  function loadBasket() {
+    try {
+      var t = '__t'; localStorage.setItem(t, '1'); localStorage.removeItem(t);
+      var s = localStorage.getItem(STORE_KEY);
+      state.basket = s ? JSON.parse(s).filter(function (it) { return FAM[it.famId]; }) : [];
+    } catch (e) { state.storageOk = false; state.basket = []; }
+  }
+  function saveBasket() {
+    if (!state.storageOk) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.basket)); } catch (e) { state.storageOk = false; }
+  }
+  function withClosing(t) {
+    t = String(t).trim();
+    var core = norm(LIB.fragments.CLOSING).replace(/[.،]/g, '').slice(0, 40);
+    if (norm(t).replace(/[.،]/g, '').indexOf(core) !== -1) return t;
+    return t + (/[.؟!]$/.test(t) ? ' ' : '. ') + LIB.fragments.CLOSING;
+  }
+  function itemText(it) {
+    return it.manual != null ? withClosing(it.manual) : generate(FAM[it.famId], it.raw)[it.mode];
+  }
+
+  /* ---------- النسخ ---------- */
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copy(text, html) {
+    function viaText() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+    var p;
+    if (html && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        p = navigator.clipboard.write([new ClipboardItem({
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+          'text/html': new Blob([html], { type: 'text/html' })
+        })]).then(function () { return true; }, viaText);
+      } catch (e) { p = viaText(); }
+    } else p = viaText();
+    return p.then(function (ok) { if (!ok) openCopyDialog(text); return ok; });
+  }
+  function openCopyDialog(text) {
+    var d = $('#copy-dialog');
+    $('#copy-dialog-text').value = text;
+    d.hidden = false;
+    var ta = $('#copy-dialog-text'); ta.focus(); ta.select();
+  }
+
+  /* ---------- الإشعارات ---------- */
+  var toastTimer = null;
+  function toast(msg, action) {
+    var t = $('#toast');
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (action ? '<button type="button" class="toast-btn" data-action="' + action.act + '">' + esc(action.label) + '</button>' : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, action ? 7000 : 3200);
+  }
+
+  /* ---------- التوجيه ---------- */
+  function hashFor(view, famId) {
+    if (view === 'basket') return '#basket';
+    if (view === 'item') return '#item-' + famId.toLowerCase();
+    return '';
+  }
+  function go(view, famId) {
+    var h = hashFor(view, famId);
+    if (location.hash === h || (!h && !location.hash)) route();
+    else location.hash = h;
+  }
+  function route() {
+    var h = (location.hash || '').slice(1);
+    closeResults();
+    if (h === 'basket') { state.view = 'basket'; }
+    else if (h.indexOf('item-') === 0) {
+      var id = h.slice(5).toUpperCase();
+      if (!FAM[id]) { state.view = 'home'; }
+      else {
+        if (state.famId !== id) openFamily(id, {}, null, true);
+        state.view = 'item';
+      }
+    } else state.view = 'home';
+    state.confirmClear = false;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function openFamily(id, values, editIndex, silent) {
+    state.famId = id;
+    state.raw = Object.assign({}, values || {});
+    state.manual = { short: null, full: null };
+    state.textEdit = false;
+    state.editIndex = editIndex === undefined ? null : editIndex;
+    if (editIndex == null) state.mode = 'short';
+    if (!silent) go('item', id);
+  }
+
+  /* ---------- العرض ---------- */
+  function render() {
+    $('#basket-count').textContent = state.basket.length;
+    $('#basket-link').setAttribute('aria-current', state.view === 'basket' ? 'page' : 'false');
+    var main = $('#main');
+    if (state.view === 'item') main.innerHTML = renderItem();
+    else if (state.view === 'basket') main.innerHTML = renderBasket();
+    else main.innerHTML = renderHome();
+    document.body.setAttribute('data-view', state.view);
+  }
+
+  function renderHome() {
+    var presets = LIB.presets.map(function (p) {
+      return '<button type="button" class="preset" data-action="preset" data-id="' + p.id + '">' +
+        '<span class="preset-label">' + esc(p.label) + '</span><span class="preset-code">' + esc(p.family) + '</span></button>';
+    }).join('');
+    var groups = LIB.groups.map(function (g) {
+      var count = 0;
+      var secs = g.sections.map(function (sec) {
+        count += sec.families.length;
+        return (sec.name ? '<h4 class="sub-head">' + esc(sec.name) + '</h4>' : '') +
+          '<ul class="fam-list">' + sec.families.map(function (id) {
+            var f = FAM[id];
+            return '<li><button type="button" class="fam-btn" data-action="open" data-id="' + f.id + '">' +
+              '<span class="fam-name">' + esc(f.name) + '</span>' +
+              '<span class="fam-meta">' + esc(f.summary) + '</span>' +
+              '<span class="fam-unit">' + esc(unitLabel(f)) + '</span></button></li>';
+          }).join('') + '</ul>';
+      }).join('');
+      return '<section class="group" aria-labelledby="g-' + g.id + '">' +
+        '<header class="group-head"><h3 id="g-' + g.id + '">' + esc(g.name) + '</h3><span class="group-count">' + count + '</span></header>' +
+        secs + '</section>';
+    }).join('');
+    return '<div class="home">' +
+      '<section class="intro"><h1>وصف البند في ثوانٍ</h1>' +
+      '<p>ابحث أو اختر مجموعة، ثم انسخ الوصف.</p></section>' +
+      '<section aria-labelledby="h-groups"><h2 id="h-groups" class="sec-title">مجموعات الأعمال</h2><div class="groups">' + groups + '</div></section>' +
+      '</div>';
+  }
+
+  function unitLabel(f) {
+    if (!f.unitVar) return LIB.units[f.unit].sym;
+    var uv = f.varMap[f.unitVar], seen = [];
+    uv.options.forEach(function (o) { var u = LIB.units[o.unit].sym; if (seen.indexOf(u) === -1) seen.push(u); });
+    return seen.join(' / ');
+  }
+  function renderVar(fam, v, g) {
+    if (!g.visible[v.id]) return '';
+    var miss = g.missingSet[v.id];
+    var val = g.eff[v.id];
+    var badges = (v.scope ? '<span class="badge scope" title="هذا الاختيار يحدد ما يشمله سعر البند">يؤثر على النطاق</span>' : '') +
+      (v.meas ? '<span class="badge meas">قياس</span>' : '') +
+      (miss ? '<span class="badge miss-b">مطلوب</span>' : '');
+    var body;
+    if (v.type === 'choice') {
+      body = '<div class="chips" role="radiogroup" aria-labelledby="lbl-' + v.id + '">' + v.options.map(function (o) {
+        var dis = o.disabledIf && cond(o.disabledIf, g.eff);
+        var on = val === o.v;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '"' +
+          (dis ? ' disabled aria-disabled="true" title="' + esc(o.why || 'غير متوافق مع الاختيارات الحالية') + '"' : '') +
+          ' data-action="pick" data-var="' + v.id + '" data-val="' + esc(o.v) + '">' + esc(o.label) +
+          (dis ? '<small>' + esc(o.why || 'غير متوافق') + '</small>' : '') + '</button>';
+      }).join('') + '</div>';
+    } else {
+      var rawv = state.raw[v.id] == null ? '' : state.raw[v.id];
+      body = '<div class="num"><input id="in-' + v.id + '" type="text" inputmode="decimal" autocomplete="off" data-num="' + v.id + '" value="' + esc(rawv) + '" placeholder="أدخل القيمة" aria-labelledby="lbl-' + v.id + '"><span class="num-unit">' + esc(v.unitLabel || '') + '</span></div>';
+    }
+    return '<div class="var' + (miss ? ' is-missing' : '') + '" id="var-' + v.id + '">' +
+      '<div class="var-head"><span class="var-label" id="lbl-' + v.id + '">' + esc(v.label) + '</span>' + badges + '</div>' +
+      (v.help ? '<p class="var-help">' + esc(v.help) + '</p>' : '') + body + '</div>';
+  }
+
+  function previewHtml(fam, g) {
+    var mode = state.mode;
+    var manual = state.manual[mode];
+    var textHtml = manual != null ? esc(withClosing(manual)) : (mode === 'full' ? g.fullHtml : g.shortHtml);
+    var stale = manual != null && manual !== (mode === 'full' ? g.full : g.short);
+    var unitTxt = g.unit ? g.unit.sym : '(__)';
+    var miss = g.missing.length ?
+      '<div class="note warn-note"><strong>بيانات ناقصة (' + g.missing.length + '):</strong> ' + g.missing.map(function (m) {
+        return '<button type="button" class="link" data-action="focus" data-var="' + m.id + '">' + esc(m.label) + '</button>';
+      }).join('، ') + '</div>' : '<div class="note ok-note">جميع الحقول المطلوبة محددة.</div>';
+    var errs = g.errors.map(function (e) { return '<div class="note err-note" role="alert">' + esc(e) + '</div>'; }).join('');
+    var warns = g.warns.map(function (e) { return '<div class="note warn-note">' + esc(e) + '</div>'; }).join('');
+    var tips = g.tips.map(function (e) { return '<div class="note tip-note">' + esc(e) + '</div>'; }).join('');
+    var blocked = g.errors.length > 0;
+    var editing = state.editIndex != null;
+    return '<div class="pv-top">' +
+      '<div class="seg" role="tablist" aria-label="صيغة الوصف">' +
+      '<button type="button" role="tab" aria-selected="' + (mode === 'short') + '" data-action="mode" data-val="short">مختصر</button>' +
+      '<button type="button" role="tab" aria-selected="' + (mode === 'full') + '" data-action="mode" data-val="full">تفصيلي</button></div>' +
+      (manual != null ? '<span class="badge manual">معدّل يدويًا</span>' : '') + '</div>' +
+      (state.textEdit ?
+        '<label class="sr-only" for="manual-text">نص الوصف</label><textarea id="manual-text" class="desc-edit" rows="8">' + esc(manual != null ? manual : (mode === 'full' ? g.full : g.short)) + '</textarea>' +
+        '<div class="row-btns"><button type="button" class="btn" data-action="text-done">تم</button><button type="button" class="btn ghost" data-action="text-reset">استعادة النص المولّد</button></div>'
+        : '<div class="desc" id="desc" aria-live="polite">' + textHtml + '</div>') +
+      (stale && !state.textEdit ? '<div class="note tip-note">النص معدّل يدويًا، ولا تظهر فيه تغييرات الاختيارات. <button type="button" class="link" data-action="text-reset">استعادة النص المولّد</button></div>' : '') +
+      '<dl class="facts"><div><dt>الوحدة المرجعية</dt><dd>' + esc(unitTxt) + '</dd></div><div><dt>العائلة</dt><dd dir="ltr">' + esc(fam.id) + ' · v' + fam.version + '</dd></div></dl>' +
+      errs + miss + warns + tips +
+      '<div class="actions">' +
+      '<button type="button" class="btn primary" data-action="copy-current"' + (blocked ? ' disabled' : '') + '>نسخ الوصف</button>' +
+      '<button type="button" class="btn" data-action="add"' + (blocked ? ' disabled' : '') + '>' + (editing ? 'حفظ التعديل في السلة' : 'أضف إلى السلة') + '</button>' +
+      (state.textEdit ? '' : '<button type="button" class="btn ghost" data-action="text-edit">تحرير النص</button>') +
+      '</div>' +
+      (editing ? '<p class="muted small">تعدّل البند رقم ' + (state.editIndex + 1) + ' من السلة. <button type="button" class="link" data-action="cancel-edit">إلغاء التعديل</button></p>' : '');
+  }
+
+  function renderItem() {
+    var fam = FAM[state.famId];
+    var g = generate(fam, state.raw);
+    var grp = fam.groups.map(function (id) { return GROUP[id].name; }).join('، ');
+    return '<div class="item">' +
+      '<nav class="crumbs" aria-label="المسار"><button type="button" class="link" data-action="home">الرئيسية</button><span aria-hidden="true">‹</span><span>' + esc(grp) + '</span><span aria-hidden="true">‹</span><strong>' + esc(fam.name) + '</strong></nav>' +
+      '<div class="item-head"><h1>' + esc(fam.name) + '</h1><span class="level">المستوى ' + esc(fam.level) + '</span>' +
+      '<button type="button" class="link small" data-action="reset">مسح الاختيارات</button></div>' +
+      '<div class="item-grid">' +
+      '<section class="vars" aria-label="التفاصيل الفنية">' + fam.vars.map(function (v) { return renderVar(fam, v, g); }).join('') + '</section>' +
+      '<aside class="preview" id="preview" aria-label="الوصف الناتج"><h2 class="sec-title">الوصف الناتج</h2><div id="pv-body">' + previewHtml(fam, g) + '</div></aside>' +
+      '</div>' +
+      '<div class="mobile-bar"><button type="button" class="btn primary" data-action="copy-current"' + (g.errors.length ? ' disabled' : '') + '>نسخ</button><button type="button" class="btn" data-action="add"' + (g.errors.length ? ' disabled' : '') + '>' + (state.editIndex != null ? 'حفظ في السلة' : 'أضف للسلة') + '</button><a class="btn ghost" href="#preview">الوصف</a></div>' +
+      '</div>';
+  }
+
+  function basketConflicts(gens) {
+    var out = [];
+    (LIB.basketRules || []).forEach(function (r) {
+      var ded = [], other = [];
+      state.basket.forEach(function (it, i) {
+        var f = FAM[it.famId];
+        if (f.dedicated === r.token) ded.push(i + 1);
+        else if (gens[i].covers.indexOf(r.token) !== -1) other.push(i + 1);
+      });
+      if (ded.length && other.length) out.push(r.msg + ' (البند المستقل: ' + ded.join('، ') + ' — بنود تشمل النقل: ' + other.join('، ') + ')');
+    });
+    return out;
+  }
+
+  function renderBasket() {
+    var items = state.basket;
+    if (!items.length) {
+      return '<div class="basket empty"><h1>سلة البنود فارغة</h1><p>اختر بندًا وحدّد تفاصيله، ثم اضغط «أضف إلى السلة».</p><button type="button" class="btn primary" data-action="home">تصفّح البنود</button>' +
+        (state.storageOk ? '' : '<p class="note warn-note">التخزين المحلي غير متاح في هذا المتصفح؛ ستُفقد السلة عند إغلاق الصفحة.</p>') + '</div>';
+    }
+    var gens = items.map(function (it) { return generate(FAM[it.famId], it.raw); });
+    var conflicts = basketConflicts(gens);
+    var rows = items.map(function (it, i) {
+      var f = FAM[it.famId];
+      var g = gens[i];
+      var text = itemText(it);
+      var newer = it.famVersion < f.version;
+      var hasMiss = text.indexOf('(__)') !== -1;
+      return '<li class="b-item" data-i="' + i + '">' +
+        '<div class="b-num">' + (i + 1) + '</div>' +
+        '<div class="b-body">' +
+        '<div class="b-meta"><span>' + esc(f.name) + '</span><span class="unit-pill">' + esc(g.unit ? g.unit.sym : '(__)') + '</span>' +
+        '<span class="muted">' + (it.mode === 'full' ? 'تفصيلي' : 'مختصر') + '</span>' +
+        (it.manual != null ? '<span class="badge manual">معدّل يدويًا</span>' : '') +
+        (hasMiss ? '<span class="badge miss-b">بيانات ناقصة</span>' : '') +
+        (newer ? '<span class="badge scope">يوجد إصدار أحدث</span>' : '') + '</div>' +
+        (state.textEditBasket === it.uid ?
+          '<label class="sr-only" for="bt-' + it.uid + '">نص البند</label><textarea id="bt-' + it.uid + '" class="desc-edit" rows="5">' + esc(text) + '</textarea>' +
+          '<div class="row-btns"><button type="button" class="btn" data-action="b-text-save" data-i="' + i + '">حفظ النص</button><button type="button" class="btn ghost" data-action="b-text-cancel">إلغاء</button>' +
+          (it.manual != null ? '<button type="button" class="btn ghost" data-action="b-text-reset" data-i="' + i + '">استعادة النص المولّد</button>' : '') + '</div>'
+          : '<p class="b-text">' + esc(text).split('(__)').join('<mark class="miss">(__)</mark>') + '</p>') +
+        '</div>' +
+        '<div class="b-actions">' +
+        '<button type="button" class="icon-btn" data-action="up" data-i="' + i + '" aria-label="تحريك البند ' + (i + 1) + ' لأعلى"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
+        '<button type="button" class="icon-btn" data-action="down" data-i="' + i + '" aria-label="تحريك البند ' + (i + 1) + ' لأسفل"' + (i === items.length - 1 ? ' disabled' : '') + '>▼</button>' +
+        '<button type="button" class="btn small" data-action="b-copy" data-i="' + i + '">نسخ</button>' +
+        '<button type="button" class="btn small" data-action="b-edit" data-i="' + i + '">تعديل الاختيارات</button>' +
+        '<button type="button" class="btn small" data-action="b-text" data-i="' + i + '">تحرير النص</button>' +
+        '<button type="button" class="btn small danger" data-action="b-del" data-i="' + i + '">حذف</button>' +
+        '</div></li>';
+    }).join('');
+    return '<div class="basket">' +
+      '<div class="b-head"><h1>سلة البنود <span class="muted">(' + items.length + ')</span></h1>' +
+      '<div class="b-tools">' +
+      '<button type="button" class="btn primary" data-action="copy-table">نسخ كجدول إلى Excel</button>' +
+      '<button type="button" class="btn" data-action="copy-all">نسخ الكل كنص</button>' +
+      (state.confirmClear ?
+        '<span class="confirm">تفريغ السلة؟ <button type="button" class="btn small danger" data-action="clear-yes">نعم، فرّغها</button><button type="button" class="btn small ghost" data-action="clear-no">لا</button></span>'
+        : '<button type="button" class="btn ghost" data-action="clear">تفريغ السلة</button>') +
+      '</div></div>' +
+      '<p class="muted small">الجدول المنسوخ يحتوي ثلاثة أعمدة: م، وصف البند، الوحدة المرجعية. الصقه في أي خلية بملف Excel. لا كميات ولا أسعار.</p>' +
+      (state.storageOk ? '' : '<p class="note warn-note">التخزين المحلي غير متاح؛ ستُفقد السلة عند إغلاق الصفحة.</p>') +
+      conflicts.map(function (c) { return '<div class="note warn-note">' + esc(c) + '</div>'; }).join('') +
+      '<ol class="b-list">' + rows + '</ol></div>';
+  }
+
+  /* تحديث المعاينة فقط (لحقول الأرقام حتى لا يضيع المؤشر) */
+  function refreshPreview() {
+    var fam = FAM[state.famId];
+    var g = generate(fam, state.raw);
+    $('#pv-body').innerHTML = previewHtml(fam, g);
+    fam.vars.forEach(function (v) {
+      var el = document.getElementById('var-' + v.id);
+      if (!el) return;
+      el.classList.toggle('is-missing', !!g.missingSet[v.id]);
+      var b = el.querySelector('.miss-b');
+      if (g.missingSet[v.id] && !b) el.querySelector('.var-head').insertAdjacentHTML('beforeend', '<span class="badge miss-b">مطلوب</span>');
+      if (!g.missingSet[v.id] && b) b.remove();
+    });
+    document.querySelectorAll('.mobile-bar .btn[data-action]').forEach(function (b) { b.disabled = g.errors.length > 0; });
+  }
+
+  /* ---------- نتائج البحث ---------- */
+  function renderResults() {
+    var box = $('#results');
+    var q = state.query;
+    if (!q.trim()) { closeResults(); return; }
+    var res = search(q);
+    if (!res.length) {
+      box.innerHTML = '<p class="r-empty">لا توجد نتيجة لـ «' + esc(q) + '». جرّب مرادفًا آخر، أو تصفّح المجموعات.</p>';
+    } else {
+      box.innerHTML = '<ul role="listbox" aria-label="نتائج البحث">' + res.map(function (e, i) {
+        var f = e.fam;
+        var label = e.kind === 'preset' ? e.preset.label : f.name;
+        var sub = e.kind === 'preset' ? 'قالب جاهز · ' + f.name : f.summary;
+        return '<li role="option" aria-selected="' + (i === 0) + '"><button type="button" class="r-item" data-action="' + (e.kind === 'preset' ? 'preset' : 'open') + '" data-id="' + e.id + '">' +
+          '<span class="r-label">' + esc(label) + '</span><span class="r-sub">' + esc(sub) + '</span>' +
+          '<span class="r-group">' + esc(GROUP[f.groups[0]].name) + '</span></button></li>';
+      }).join('') + '</ul>';
+    }
+    box.hidden = false;
+  }
+  function closeResults() { var b = $('#results'); if (b) b.hidden = true; }
+
+  /* ---------- الأحداث ---------- */
+  function currentText() {
+    var fam = FAM[state.famId];
+    var g = generate(fam, state.raw);
+    var m = state.manual[state.mode];
+    if (state.textEdit) { var ta = $('#manual-text'); if (ta) m = ta.value; }
+    return { g: g, text: m != null ? withClosing(m) : g[state.mode] };
+  }
+  function tableData() {
+    var rows = state.basket.map(function (it, i) {
+      var g = generate(FAM[it.famId], it.raw);
+      return [String(i + 1), itemText(it).replace(/[\t\r\n]+/g, ' ').trim(), g.unit ? g.unit.sym : ''];
+    });
+    var head = ['م', 'وصف البند', 'الوحدة'];
+    var tsv = [head].concat(rows).map(function (r) { return r.join('\t'); }).join('\r\n');
+    var html = '<table dir="rtl" style="border-collapse:collapse;font-family:Arial,sans-serif">' +
+      '<tr>' + head.map(function (h) { return '<th style="border:1px solid #999;padding:4px;background:#e8eef0">' + esc(h) + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (r) {
+        return '<tr>' + r.map(function (c, j) { return '<td style="border:1px solid #999;padding:4px;vertical-align:top' + (j === 1 ? ';white-space:normal;width:480px' : ';text-align:center') + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table>';
+    return { tsv: tsv, html: html };
+  }
+
+  function onClick(ev) {
+    var b = ev.target.closest('[data-action]');
+    if (!b || b.disabled) return;
+    var a = b.getAttribute('data-action');
+    var i = b.hasAttribute('data-i') ? Number(b.getAttribute('data-i')) : null;
+    var fam = state.famId ? FAM[state.famId] : null;
+
+    switch (a) {
+      case 'home': state.editIndex = null; go('home'); break;
+      case 'open':
+        $('#q').value = ''; state.query = '';
+        openFamily(b.getAttribute('data-id'), {}, null); break;
+      case 'preset': {
+        var p = LIB.presets.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+        $('#q').value = ''; state.query = '';
+        openFamily(p.family, p.values, null); break;
+      }
+      case 'pick': {
+        var vid = b.getAttribute('data-var'), val = b.getAttribute('data-val');
+        var before = generate(fam, state.raw);
+        state.raw[vid] = val;
+        var after = generate(fam, state.raw);
+        var newly = after.cleared.filter(function (c) { return !before.cleared.some(function (x) { return x.v.id === c.v.id; }); });
+        newly.forEach(function (c) { state.raw[c.v.id] = undefined; toast('أُلغي اختيار «' + c.opt.label + '» لأنه لا يتوافق مع الاختيار الجديد.'); });
+        var sy = window.scrollY;
+        render();
+        window.scrollTo(0, sy);
+        var again = document.querySelector('[data-action="pick"][data-var="' + vid + '"][data-val="' + CSS.escape(val) + '"]');
+        if (again) again.focus({ preventScroll: true });
+        break;
+      }
+      case 'mode':
+        if (state.textEdit) { var ta0 = $('#manual-text'); if (ta0) commitManual(ta0.value); state.textEdit = false; }
+        state.mode = b.getAttribute('data-val'); refreshPreview(); break;
+      case 'focus': {
+        var el = document.getElementById('var-' + b.getAttribute('data-var'));
+        if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); var f1 = el.querySelector('input, button:not([disabled])'); if (f1) f1.focus({ preventScroll: true }); }
+        break;
+      }
+      case 'reset':
+        state.raw = {}; state.manual = { short: null, full: null }; state.textEdit = false; render(); toast('مُسحت الاختيارات.'); break;
+      case 'text-edit': state.textEdit = true; refreshPreview(); var t = $('#manual-text'); if (t) t.focus(); break;
+      case 'text-done': { var ta1 = $('#manual-text'); commitManual(ta1 ? ta1.value : null); state.textEdit = false; refreshPreview(); break; }
+      case 'text-reset': state.manual[state.mode] = null; state.textEdit = false; refreshPreview(); toast('أُعيد النص المولّد من الاختيارات.'); break;
+      case 'copy-current': {
+        var ct = currentText();
+        copy(ct.text).then(function (ok) {
+          if (ok) toast(ct.text.indexOf('(__)') !== -1 ? 'نُسخ الوصف — يحتوي على بيانات ناقصة (__).' : 'نُسخ الوصف.');
+        });
+        break;
+      }
+      case 'add': {
+        if (state.textEdit) { var ta2 = $('#manual-text'); commitManual(ta2 ? ta2.value : null); state.textEdit = false; }
+        var g = generate(fam, state.raw);
+        var item = {
+          uid: state.editIndex != null ? state.basket[state.editIndex].uid : uid(),
+          famId: fam.id, famVersion: fam.version, raw: cleanRaw(fam, state.raw), mode: state.mode,
+          gen: { short: g.short, full: g.full }, manual: state.manual[state.mode]
+        };
+        if (state.editIndex != null) {
+          state.basket[state.editIndex] = item; saveBasket();
+          var n = state.editIndex + 1;
+          state.editIndex = null;
+          toast('حُفظ تعديل البند ' + n + ' في السلة.');
+          go('basket');
+        } else {
+          state.basket.push(item); saveBasket(); render();
+          toast('أُضيف إلى السلة (' + state.basket.length + ' بنود).', { act: 'goto-basket', label: 'عرض السلة' });
+        }
+        break;
+      }
+      case 'cancel-edit': state.editIndex = null; go('basket'); break;
+      case 'goto-basket': $('#toast').hidden = true; go('basket'); break;
+      case 'up': case 'down': {
+        var j = a === 'up' ? i - 1 : i + 1;
+        var tmp = state.basket[i]; state.basket[i] = state.basket[j]; state.basket[j] = tmp;
+        saveBasket(); render();
+        var mv = document.querySelector('[data-action="' + a + '"][data-i="' + j + '"]');
+        if (mv && !mv.disabled) mv.focus(); else { var alt = document.querySelector('.b-item[data-i="' + j + '"] .icon-btn:not([disabled])'); if (alt) alt.focus(); }
+        break;
+      }
+      case 'b-copy': copy(itemText(state.basket[i])).then(function (ok) { if (ok) toast('نُسخ البند ' + (i + 1) + '.'); }); break;
+      case 'b-edit': {
+        var it = state.basket[i];
+        openFamily(it.famId, it.raw, i, true);
+        state.mode = it.mode;
+        state.manual[it.mode] = it.manual;
+        go('item', it.famId);
+        break;
+      }
+      case 'b-text': state.textEditBasket = state.basket[i].uid; render(); var bt = document.getElementById('bt-' + state.basket[i].uid); if (bt) bt.focus(); break;
+      case 'b-text-save': {
+        var ta3 = document.getElementById('bt-' + state.basket[i].uid);
+        var it2 = state.basket[i];
+        var v2 = ta3.value.trim();
+        it2.manual = v2 && v2 !== generate(FAM[it2.famId], it2.raw)[it2.mode] ? v2 : null;
+        state.textEditBasket = null; saveBasket(); render(); toast('حُفظ نص البند ' + (i + 1) + '.'); break;
+      }
+      case 'b-text-cancel': state.textEditBasket = null; render(); break;
+      case 'b-text-reset': state.basket[i].manual = null; state.textEditBasket = null; saveBasket(); render(); toast('أُعيد النص المولّد.'); break;
+      case 'b-del': {
+        lastDeleted = { item: state.basket[i], index: i };
+        state.basket.splice(i, 1); saveBasket(); render();
+        toast('حُذف البند ' + (i + 1) + '.', { act: 'undo', label: 'تراجع' });
+        break;
+      }
+      case 'undo':
+        if (lastDeleted) { state.basket.splice(lastDeleted.index, 0, lastDeleted.item); lastDeleted = null; saveBasket(); render(); toast('أُعيد البند.'); }
+        break;
+      case 'copy-table': {
+        var td = tableData();
+        copy(td.tsv, td.html).then(function (ok) { if (ok) toast('نُسخ الجدول (' + state.basket.length + ' بنود). الصقه في Excel.'); });
+        break;
+      }
+      case 'copy-all': {
+        var all = state.basket.map(function (x, k) { return (k + 1) + '. ' + itemText(x) + ' — الوحدة: ' + (generate(FAM[x.famId], x.raw).unit || { sym: '(__)' }).sym; }).join('\n\n');
+        copy(all).then(function (ok) { if (ok) toast('نُسخت جميع البنود كنص.'); });
+        break;
+      }
+      case 'clear': state.confirmClear = true; render(); break;
+      case 'clear-no': state.confirmClear = false; render(); break;
+      case 'clear-yes': state.basket = []; state.confirmClear = false; saveBasket(); render(); toast('فُرّغت السلة.'); break;
+      case 'close-copy': $('#copy-dialog').hidden = true; break;
+    }
+  }
+  function commitManual(v) {
+    if (v == null) return;
+    var g = generate(FAM[state.famId], state.raw);
+    v = v.trim();
+    state.manual[state.mode] = v && v !== g[state.mode] ? v : null;
+  }
+  function cleanRaw(fam, raw) {
+    var out = {};
+    Object.keys(raw).forEach(function (k) { if (raw[k] !== undefined && raw[k] !== '' && fam.varMap[k]) out[k] = raw[k]; });
+    return out;
+  }
+
+  function onInput(ev) {
+    var t = ev.target;
+    if (t.id === 'q') { state.query = t.value; renderResults(); return; }
+    if (t.hasAttribute && t.hasAttribute('data-num')) {
+      state.raw[t.getAttribute('data-num')] = t.value;
+      refreshPreview();
+    }
+  }
+  function onKey(ev) {
+    if (ev.target.id === 'q') {
+      if (ev.key === 'Enter') { var first = $('#results .r-item'); if (first) first.click(); ev.preventDefault(); }
+      if (ev.key === 'Escape') { ev.target.value = ''; state.query = ''; closeResults(); }
+      if (ev.key === 'ArrowDown') { var f = $('#results .r-item'); if (f) { f.focus(); ev.preventDefault(); } }
+      return;
+    }
+    if (ev.target.closest && ev.target.closest('#results') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+      var items = Array.prototype.slice.call(document.querySelectorAll('#results .r-item'));
+      var k = items.indexOf(ev.target) + (ev.key === 'ArrowDown' ? 1 : -1);
+      if (k < 0) $('#q').focus(); else if (items[k]) items[k].focus();
+      ev.preventDefault(); return;
+    }
+    if (ev.key === 'Escape') { closeResults(); var d = $('#copy-dialog'); if (!d.hidden) d.hidden = true; }
+    if (ev.key === '/' && !/input|textarea/i.test(ev.target.tagName)) { ev.preventDefault(); $('#q').focus(); }
+  }
+
+  /* ---------- التشغيل ---------- */
+  function start(lib) {
+    prepare(lib);
+    buildIndex();
+    loadBasket();
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest('#results') && ev.target.id !== 'q') closeResults();
+      onClick(ev);
+    });
+    document.addEventListener('input', onInput);
+    document.addEventListener('keydown', onKey);
+    $('#q').addEventListener('focus', function () { if (state.query.trim()) renderResults(); });
+    $('#search-form').addEventListener('submit', function (e) { e.preventDefault(); });
+    window.addEventListener('hashchange', route);
+    route();
+  }
+
+  window.BOQ = { generate: function (id, raw) { return generate(FAM[id], raw); }, search: search, families: function () { return LIB.families; }, _state: state };
+
+  var inline = document.getElementById('library-data');
+  if (inline) {
+    try { start(JSON.parse(inline.textContent)); }
+    catch (e) { document.getElementById('main').innerHTML = '<p class="note err-note">تعذّر تحميل المكتبة: ' + esc(e.message) + '</p>'; }
+  } else {
+    var getLib = function (url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }); };
+    getLib('data/library.json').catch(function () { return getLib('library.json'); }).then(start).catch(function (e) {
+      document.getElementById('main').innerHTML = '<p class="note err-note">تعذّر تحميل ملف المكتبة data/library.json. افتح الموقع عبر خادم أو GitHub Pages، لا بالنقر المزدوج على الملف. (' + esc(e.message) + ')</p>';
+    });
+  }
+})();
+
+</script>
 </body>
 </html>
